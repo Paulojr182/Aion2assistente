@@ -97,6 +97,7 @@ class GatherRoutine:
         self.min_stamina = FLIGHT_MIN_STAMINA
         self.policy = GatherPolicy()
         self.memory = None         # NodeMemory: pontos de recurso já vistos
+        self.route = None          # rota importada ativa (ex.: 'Odyle'); None = pontos vistos
         self._visited = {}         # chave do ponto lembrado -> horário da última visita sem recurso
 
     # --- percepção ------------------------------------------------------------------------
@@ -466,14 +467,15 @@ class GatherRoutine:
         here = tuple(self.nav.position())
         now = time.monotonic()
         recent = {k for k, at in self._visited.items() if now - at < 60}
-        pick = self.memory.nearest_ready(self.map_scope, here, names=self.names, anchor=self.anchor,
-                                         radius=self.radius, exclude=recent)
+        pick = self.memory.nearest_ready(self.map_scope, here, names=self.names, route=self.route,
+                                         anchor=self.anchor, radius=self.radius, exclude=recent)
         if pick is None:
             return False
         dist, key, entry = pick
-        goal = tuple(entry['pos'])
-        self.log(f"Nada à vista; indo a um ponto conhecido de {entry['name']} a {dist / 100:.0f} m "
-                 f"({self.memory.count(self.map_scope)} pontos lembrados neste mapa).")
+        height_known = entry['pos'][2] is not None
+        goal = (entry['pos'][0], entry['pos'][1], entry['pos'][2] if height_known else here[2])
+        where = f"da rota {self.route}" if self.route else 'conhecido'
+        self.log(f"Nada à vista; indo ao ponto {where} de {entry['name']} a {dist / 100:.0f} m.")
         next_scan = time.monotonic()
         travel_started = time.monotonic()
 
@@ -500,6 +502,8 @@ class GatherRoutine:
                     if result == 'atacado':
                         self.defend(); continue
                     break
+                if not height_known:
+                    break            # altura vem do jogo quando o recurso aparecer
                 result = self.nav.go(goal, reach=400.0, interrupt=interrupt,
                                      allow_flight=not self.ground_only and self.can_fly())
             except TRANSIENT:
@@ -728,7 +732,7 @@ class GatherRoutine:
                     self.save_ground_approach(storage_key, ground_point)
             self.stats['spots'] += 1
             if self.memory is not None:
-                self.memory.rest(self.map_scope, name, goal, self.policy.s['node_rest_s'])
+                self.memory.rest(self.map_scope, name, goal, self.policy.s['node_rest_s'], gathered=True)
                 self.memory.save()
             self.policy.success()
             self.pause(self.policy.interval())

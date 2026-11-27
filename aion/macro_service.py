@@ -385,6 +385,12 @@ class MacroService:
                 routine.waypoint_map = None
                 from .gather_memory import NodeMemory
                 routine.memory = NodeMemory(Path(__file__).resolve().parent.parent / 'data' / 'gather_known_nodes.json')
+                raw = opts.get('raw_options') or {}
+                routine.route = raw.get('gather_route') or None
+                try:
+                    gather_radius = float(raw.get('gather_radius_m', 300)) * 100.0
+                except (TypeError, ValueError):
+                    gather_radius = 30000.0
                 routine.ground_only = ground_only
                 self._farm_routine = routine
                 try:
@@ -395,7 +401,7 @@ class MacroService:
                 while not stop():
                     try:
                         routine.position_reset = False
-                        routine.run(radius=opts['radius'], center=start_center)  # centro = onde a coleta comecou
+                        routine.run(radius=gather_radius or None, center=start_center)  # centro = onde a coleta comecou
                         if stop(): break
                         log('Rotina reiniciada; continuando o ciclo de pontos.')
                     except Exception as exc:

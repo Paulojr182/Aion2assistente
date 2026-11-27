@@ -438,6 +438,31 @@ class App:
              lambda v: self.save_option('gather_ground_only', v))
         flag('Revidar quando atacado', policy['fight_back'], lambda v: self.save_gather_policy('fight_back', v))
         flag('Pausas programadas', policy['break_enabled'], lambda v: self.save_gather_policy('break_enabled', v))
+        route_row = tk.Frame(box, bg=PANEL); route_row.pack(fill='x', pady=(6, 2))
+        tk.Label(route_row, text='Rota ativa:', bg=PANEL, fg=MUTED, font=('Segoe UI', 9)).pack(side='left')
+        self.gather_route_var = tk.StringVar(value=opts.get('gather_route') or 'Nenhuma (pontos vistos)')
+        self.gather_route_box = ttk.Combobox(route_row, textvariable=self.gather_route_var, state='readonly', width=26)
+        self.gather_route_box.pack(side='left', padx=6)
+        self.gather_route_box.bind('<<ComboboxSelected>>', lambda e: self.save_option(
+            'gather_route', None if self.gather_route_var.get().startswith('Nenhuma') else self.gather_route_var.get()))
+        self.refresh_route_choices()
+        ttk.Button(route_row, text='Importar zona…', command=self.open_zone_import).pack(side='left', padx=4)
+        ttk.Button(route_row, text='Ver nós…', command=self.open_nodes_window).pack(side='left', padx=4)
+        tk.Label(route_row, text='Ficar a até', bg=PANEL, fg=MUTED, font=('Segoe UI', 9)).pack(side='left', padx=(14, 4))
+        radius_var = tk.StringVar(value=f"{float(opts.get('gather_radius_m', 300)):g}")
+        radius_spin = tk.Spinbox(route_row, from_=20, to=5000, increment=50, textvariable=radius_var, width=6,
+                                 bg='#1b2c3f', fg=TEXT, buttonbackground=PANEL, insertbackground=TEXT, relief='flat')
+        radius_var.set(f"{float(opts.get('gather_radius_m', 300)):g}")
+        radius_spin.pack(side='left')
+
+        def save_radius(_event=None):
+            try:
+                self.save_option('gather_radius_m', max(20.0, min(5000.0, float(radius_var.get().replace(',', '.')))))
+            except ValueError:
+                pass
+        radius_spin.configure(command=save_radius)
+        radius_spin.bind('<FocusOut>', save_radius)
+        tk.Label(route_row, text='m do início', bg=PANEL, fg=MUTED, font=('Segoe UI', 9)).pack(side='left', padx=4)
         grid = tk.Frame(box, bg=PANEL); grid.pack(fill='x', pady=(6, 0))
         # (rótulo, chave da política, opção avulsa, multiplicador, mín, máx, valor mostrado, passo)
         fields = (
@@ -478,6 +503,126 @@ class App:
             spin.bind('<Return>', save)
         tk.Label(box, text='As mudanças valem na próxima vez que iniciar a coleta. Pausas e tempos variam um pouco a cada vez.',
                  bg=PANEL, fg=MUTED, font=('Segoe UI', 8)).pack(anchor='w', pady=(6, 0))
+
+    def node_memory(self):
+        from aion.gather_memory import NodeMemory
+        return NodeMemory(BASE / 'data' / 'gather_known_nodes.json')
+
+    def refresh_route_choices(self):
+        routes = sorted({route for (_scope, route) in self.node_memory().routes()})
+        box = getattr(self, 'gather_route_box', None)
+        if box is not None and box.winfo_exists():
+            box.configure(values=['Nenhuma (pontos vistos)'] + routes)
+
+    def open_zone_import(self):
+        from aion.zone_catalog import ZoneCatalog, import_zone
+        try:
+            catalog, source = ZoneCatalog.load(BASE)
+        except (OSError, ValueError, KeyError) as exc:
+            messagebox.showerror('Importar zona', str(exc), parent=self.root)
+            return
+        win = tk.Toplevel(self.root); win.title('Importar zona'); win.configure(bg=PANEL); win.transient(self.root)
+        zones = catalog.zones()
+        tk.Label(win, text='Zona:', bg=PANEL, fg=TEXT).grid(row=0, column=0, sticky='w', padx=12, pady=(12, 4))
+        zone_var = tk.StringVar()
+        zone_box = ttk.Combobox(win, textvariable=zone_var, state='readonly', width=34,
+                                values=[f'{name} ({count})' for _id, name, count in zones])
+        zone_box.grid(row=0, column=1, sticky='w', padx=12, pady=(12, 4))
+        tk.Label(win, text='Recurso:', bg=PANEL, fg=TEXT).grid(row=1, column=0, sticky='nw', padx=12)
+        listbox = tk.Listbox(win, height=10, width=40, bg='#1b2c3f', fg=TEXT, selectbackground=GOLD,
+                             exportselection=False)
+        listbox.grid(row=1, column=1, sticky='w', padx=12)
+        info = tk.StringVar(value='Escolha a zona e o recurso.')
+        tk.Label(win, textvariable=info, bg=PANEL, fg=MUTED, wraplength=380, justify='left').grid(
+            row=2, column=0, columnspan=2, sticky='w', padx=12, pady=8)
+        state = {'resources': []}
+
+        def zone_changed(_event=None):
+            index = zone_box.current()
+            if index < 0:
+                return
+            state['resources'] = catalog.resources(zones[index][0])
+            listbox.delete(0, 'end')
+            for name, count in state['resources']:
+                listbox.insert('end', f'{name} ({count})')
+
+        def resource_changed(_event=None):
+            sel = listbox.curselection()
+            if sel:
+                info.set(f'Selecionados: {state["resources"][sel[0]][1]} pontos. Eles viram uma rota; '
+                         'a altura de cada ponto é lida do jogo quando o recurso aparece.')
+
+        def do_import():
+            zi, sel = zone_box.current(), listbox.curselection()
+            if zi < 0 or not sel:
+                info.set('Escolha a zona e o recurso.'); return
+            resource = state['resources'][sel[0]][0]
+            memory = self.node_memory()
+            added = import_zone(memory, catalog, zones[zi][0], resource)
+            self.save_option('gather_route', resource)
+            if hasattr(self, 'gather_route_var'):
+                self.gather_route_var.set(resource)
+            self.refresh_route_choices()
+            messagebox.showinfo('Importar zona', f'Rota "{resource}" pronta: {added} ponto(s) novo(s). '
+                                f'Ela já está ativa na coleta.', parent=win)
+            win.destroy()
+        zone_box.bind('<<ComboboxSelected>>', zone_changed)
+        listbox.bind('<<ListboxSelect>>', resource_changed)
+        if zones:
+            zone_box.current(0); zone_changed()
+        buttons = tk.Frame(win, bg=PANEL); buttons.grid(row=3, column=0, columnspan=2, sticky='e', padx=12, pady=(0, 12))
+        ttk.Button(buttons, text='Importar', command=do_import).pack(side='left', padx=4)
+        ttk.Button(buttons, text='Cancelar', command=win.destroy).pack(side='left', padx=4)
+
+    def open_nodes_window(self):
+        import time as _time
+        memory = self.node_memory()
+        win = tk.Toplevel(self.root); win.title('Nós de coleta'); win.configure(bg=PANEL); win.transient(self.root)
+        top = tk.Frame(win, bg=PANEL); top.pack(fill='x', padx=12, pady=(12, 6))
+        routes = sorted(memory.routes().items(), key=lambda kv: kv[0][1])
+        choices = [f'{route} ({count})' for (_scope, route), count in routes] or ['(nenhuma rota importada)']
+        tk.Label(top, text='Rota:', bg=PANEL, fg=TEXT).pack(side='left')
+        route_var = tk.StringVar(value=choices[0])
+        box = ttk.Combobox(top, textvariable=route_var, values=choices, state='readonly', width=30)
+        box.pack(side='left', padx=6)
+        columns = ('no', 'recurso', 'no_ar', 'coletado', 'ultima', 'descanso')
+        tree = ttk.Treeview(win, columns=columns, show='headings', height=16)
+        for col, title, width in zip(columns, ('Nó', 'Recurso', 'No ar', 'Coletado', 'Última', 'Descanso'),
+                                     (60, 120, 60, 80, 130, 90)):
+            tree.heading(col, text=title); tree.column(col, width=width, anchor='w')
+        tree.pack(fill='both', expand=True, padx=12)
+
+        def fill(_event=None):
+            tree.delete(*tree.get_children())
+            if not routes:
+                return
+            (scope, route), _count = routes[box.current()]
+            now = _time.time()
+            for number, (_key, e) in enumerate(memory.route_nodes(scope, route), 1):
+                z = e['pos'][2]
+                air = '?' if z is None else '—'
+                last = _time.strftime('%d/%m %H:%M', _time.localtime(e['last'])) if e.get('last') else 'nunca'
+                rest = 'pronto' if e.get('rest_until', 0) <= now else f"{(e['rest_until'] - now) / 60:.0f} min"
+                tree.insert('', 'end', values=(number, e['name'], air, f"{e.get('gathered', 0)}×", last, rest))
+
+        def remove():
+            if not routes:
+                return
+            (scope, route), _count = routes[box.current()]
+            if messagebox.askyesno('Remover rota', f'Remover a rota "{route}" e seus pontos?', parent=win):
+                memory.remove_route(scope, route); memory.save(force=True)
+                if self.load_options().get('gather_route') == route:
+                    self.save_option('gather_route', None)
+                    if hasattr(self, 'gather_route_var'):
+                        self.gather_route_var.set('Nenhuma (pontos vistos)')
+                self.refresh_route_choices(); win.destroy()
+        box.bind('<<ComboboxSelected>>', fill)
+        if routes:
+            box.current(0)
+        fill()
+        bottom = tk.Frame(win, bg=PANEL); bottom.pack(fill='x', padx=12, pady=10)
+        ttk.Button(bottom, text='Remover rota', command=remove).pack(side='left')
+        ttk.Button(bottom, text='Fechar', command=win.destroy).pack(side='right')
 
     def gather_item_names(self, selected=()):
         """Itens conhecidos: tabela de nomes + o que já foi visto no jogo + o que está marcado."""
