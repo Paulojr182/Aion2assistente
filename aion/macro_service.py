@@ -393,6 +393,17 @@ class MacroService:
                     gather_radius = 30000.0
                 routine.ground_only = ground_only
                 self._farm_routine = routine
+                last_debug = {}
+                def debug(kind, value):
+                    # registra a leitura do botão F (e erros dela) no máximo a cada 2 s
+                    if kind not in ('prompt', 'prompt_erro', 'nav_resultado'):
+                        return
+                    now_d = time.monotonic()
+                    if kind != 'nav_resultado' and now_d - last_debug.get(kind, 0) < 2.0:
+                        return
+                    last_debug[kind] = now_d
+                    log(f'[{kind}] {value}')
+                routine.debug = debug
                 try:
                     start_center = tuple(nav.position())
                 except Exception:

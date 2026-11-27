@@ -108,7 +108,8 @@ class GatherRoutine:
         except Exception as exc:
             self.debug('prompt_erro', f'{type(exc).__name__}: {exc}'[:160])
             return False
-        self.debug('prompt', {k: c.get(k) for k in ('prompt_verified', 'dispatch_eligible', 'resolved_action', 'selection_enabled')})
+        self.debug('prompt', {k: c.get(k) for k in ('prompt_verified', 'dispatch_eligible', 'resolved_action',
+                                                     'selection_enabled', 'selected_key', 'stage', 'reason')})
         return bool(c.get('prompt_verified') and c.get('dispatch_eligible')
                     and c.get('resolved_action') in (197, 200) and c.get('selection_enabled')
                     and (not strict or self.expected_gather_key is None
