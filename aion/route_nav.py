@@ -203,9 +203,13 @@ class RouteNavigator:
         return False
 
     def has_takeoff_stamina(self):
-        stamina = self.reader.flight_stamina_ratio()
-        return (stamina is not None and math.isfinite(stamina)
-                and stamina >= getattr(self, 'min_stamina', FLIGHT_MIN_STAMINA))
+        try:
+            stamina = self.reader.flight_stamina_ratio()
+        except Exception:
+            stamina = None
+        if not isinstance(stamina, (int, float)) or not math.isfinite(stamina):
+            return True        # barra de estamina não calibrada: só bloqueia quando a leitura confirma pouca estamina
+        return stamina >= getattr(self, 'min_stamina', FLIGHT_MIN_STAMINA)
 
     def go_flight(self, goal, *, reach=110.0, timeout=60.0, interrupt=None):
         """Controle 3D por pulsos normais, sem pedidos de rota que desfazem voo.

@@ -361,9 +361,11 @@ class GatherRoutine:
         """Confirma o mínimo de estamina configurado para iniciar um voo."""
         try:
             ratio = self.reader.flight_stamina_ratio()
-            return ratio is not None and math.isfinite(ratio) and ratio >= self.min_stamina
         except Exception:
-            return False
+            ratio = None
+        if not isinstance(ratio, (int, float)) or not math.isfinite(ratio):
+            return True        # estamina ilegível (sem calibração da barra): não impede o voo
+        return ratio >= self.min_stamina
 
     def goto_next_waypoint(self):
         """Vai ao proximo ponto de rota; o raio passa a ser medido a partir dele."""
