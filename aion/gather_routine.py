@@ -16,6 +16,7 @@ from .gather_identity import format_gather_identity
 from .route_nav import FLIGHT_MIN_STAMINA, AERIAL_HEIGHT
 from .macro_loop import SnapshotUnavailable
 from .native_player import PlayerObservationError
+from .gather_policy import GatherPolicy
 TRANSIENT = (SnapshotUnavailable, PlayerObservationError)
 
 PROGRESS_IDLE = ('hud_absent', 'progress_absent', 'progress_hidden', 'player_absent')
@@ -94,6 +95,7 @@ class GatherRoutine:
         self.waypoint_map = None
         self._wp_index = -1
         self.min_stamina = FLIGHT_MIN_STAMINA
+        self.policy = GatherPolicy()
 
     # --- percepção ------------------------------------------------------------------------
     def prompt(self):
@@ -115,7 +117,7 @@ class GatherRoutine:
         self.debug('ataque', {'hp': snapshot.player_health, 'antes': self.last_health,
                               'alvo': None if snapshot.target is None else [snapshot.target.label, snapshot.target.health, snapshot.target.eligible]})
         self.last_health = snapshot.player_health
-        return dropped
+        return dropped and self.policy.s['fight_back']
 
     def progress_stage(self):
         try:
@@ -213,7 +215,7 @@ class GatherRoutine:
                 seen = True; idle_reads = 0
             elif stage in PROGRESS_IDLE:
                 idle_reads += 1
-                if (seen and idle_reads >= 2) or (not seen and time.monotonic() - started > 3.0):
+                if (seen and idle_reads >= 2) or (not seen and time.monotonic() - started > self.policy.s['click_again_s']):
                     time.sleep(0.6)
                     return seen
             time.sleep(0.25)
@@ -427,6 +429,13 @@ class GatherRoutine:
         empty_scans = 0
         while not self.stop() and (max_spots is None or self.stats['spots'] < max_spots):
             self.expected_gather_key = None
+            if self.policy.break_due():
+                self.take_break()
+                continue
+            if self.policy.stalled():
+                self.log('Nenhuma coleta ha muito tempo; reiniciando o ciclo de pontos.')
+                self.policy.success()
+                return self.stats
             land = getattr(self.nav, 'land', None)
             if settle_after_spot and land and land() is False:
                 time.sleep(0.5)
@@ -439,7 +448,8 @@ class GatherRoutine:
             scoped_route = self.waypoint_map is not None and bool(self.waypoints)
             active_waypoint = tuple(self.waypoints[max(0, self._wp_index)]) if scoped_route else None
             try:
-                pick = self.next_spot(waypoint=active_waypoint) if scoped_route else self.next_spot()
+                rest = self.policy.s['node_rest_s']
+                pick = self.next_spot(rest, waypoint=active_waypoint) if scoped_route else self.next_spot(rest)
             except TRANSIENT as exc:
                 empty_scans = 0
                 self.debug('leitura_transitoria', str(exc)[:120]); time.sleep(0.5); continue
@@ -496,8 +506,11 @@ class GatherRoutine:
             x, y, z = goal
             self.log(f'Indo para {name} a {dist / 100:.1f} m. Destino no mapa ({x:.1f}, {y:.1f}, {z:.1f}).')
 
+            travel_started = time.monotonic()
+
             def interrupt():
                 if self.stop(): return 'cancelado'
+                if time.monotonic() - travel_started > self.policy.s['travel_max_s']: return 'tempo de viagem esgotado'
                 try:
                     snapshot = self.transport.snapshot()
                     if self.attacked(snapshot): return 'atacado'
@@ -532,7 +545,7 @@ class GatherRoutine:
                     self.defend(); continue    # volta a ir para o mesmo spot
                 if result == 'aguardando estamina':
                     self.log('Sem estamina para esse spot no alto; indo para outro.')
-                    self.retry_at[ident] = time.monotonic() + 15.0
+                    self.retry_at[ident] = time.monotonic() + self.policy.s['skip_retry_s']
                     break
                 if result == 'sem montaria':
                     self.log('Aguardando poder montar no pet...'); time.sleep(3); continue
@@ -545,15 +558,16 @@ class GatherRoutine:
                 continue                                   # ja marcado para rever em ~30 s
             if result in ('voo sem progresso', 'voo interrompido'):
                 self.log('Voo nao chegou nesse spot; pulando para o proximo.')
-                self.retry_at[ident] = time.monotonic() + 15.0; continue
+                self.retry_at[ident] = time.monotonic() + self.policy.s['skip_retry_s']; continue
             if result not in ('F apareceu', True):
                 self.ground_approaches.pop(node, None)
                 self.save_ground_approach(storage_key, None)
                 self.log('Não consegui chegar a esse spot; tentando outro.')
-                self.retry_at[ident] = time.monotonic() + 15.0; continue
+                self.retry_at[ident] = time.monotonic() + self.policy.s['skip_retry_s']
+                self.register_failure(); continue
             prepare = getattr(self.nav, 'prepare_collect', None)
             if prepare is not None and not prepare() and not self.prompt():
-                self.retry_at[ident] = time.monotonic() + 15.0
+                self.retry_at[ident] = time.monotonic() + self.policy.s['skip_retry_s']
                 continue
             ground_point = None
             read_movement = getattr(self.nav, '_flight_state', None)
@@ -575,10 +589,11 @@ class GatherRoutine:
                     self.save_ground_approach(storage_key, None)
                 failures = self.approach_failures.get(ident,0)+1
                 self.approach_failures[ident] = failures
-                if failures >= 3:
-                    self.log('Coleta nao confirmada apos tres aproximacoes; pulando esse spot.')
+                if failures >= self.policy.s['drop_after']:
+                    self.log('Coleta nao confirmada apos varias aproximacoes; pulando esse spot.')
                     self.approach_failures.pop(ident, None)
-                    self.retry_at[ident] = time.monotonic() + 15.0
+                    self.retry_at[ident] = time.monotonic() + self.policy.s['skip_retry_s']
+                self.register_failure()
                 continue
             self.approach_failures.pop(ident,None)
             self.log(f'Spot concluído ({presses} coleta(s)).')
@@ -590,9 +605,46 @@ class GatherRoutine:
                     self.ground_approaches[node] = ground_point
                     self.save_ground_approach(storage_key, ground_point)
             self.stats['spots'] += 1
+            self.policy.success()
+            self.pause(self.policy.interval())
         if settle_after_spot and land:
             land()
         return self.stats
+
+    def pause(self, seconds, *, defend=True):
+        """Espera interrompivel; revida se for atacado durante a espera."""
+        end = time.monotonic() + seconds
+        while not self.stop() and time.monotonic() < end:
+            if defend:
+                try:
+                    if self.attacked(self.transport.snapshot()): self.defend()
+                except TRANSIENT:
+                    pass
+            time.sleep(min(1.0, max(0.0, end - time.monotonic())))
+
+    def land_quietly(self):
+        land = getattr(self.nav, 'land', None)
+        for fn in (land, getattr(self.nav, 'release_all', None)):
+            try:
+                if fn: fn()
+            except Exception:
+                pass
+
+    def take_break(self):
+        duration = self.policy.break_duration()
+        self.land_quietly()
+        self.log(f'Pausa programada de {duration / 60:.0f} min (ritmo de jogador).')
+        self.pause(duration)
+        self.policy.break_finished()
+        if not self.stop():
+            self.log('Pausa terminada; voltando a coletar.')
+
+    def register_failure(self):
+        if self.policy.failure():
+            wait = self.policy.s['fail_wait_s']
+            self.land_quietly()
+            self.log(f'{self.policy.s["fail_limit"]} falhas seguidas; aguardando {wait / 60:.0f} min antes de continuar.')
+            self.pause(wait)
 
     def save_ground_approach(self, key, point):
         if self.node_store is not None and key is not None:

@@ -62,7 +62,7 @@ def _parse_options():
                 stamina = max(0.0, min(1.0, float(opts.get('flight_min_stamina_pct', 70)) / 100.0))
             except Exception:
                 stamina = 0.70
-            return {'center': center, 'radius': radius, 'flight_min_stamina': stamina, 'combo': combo,
+            return {'raw_options': opts, 'center': center, 'radius': radius, 'flight_min_stamina': stamina, 'combo': combo,
                     'combat_names': combat_names, 'gather_names': gather_names, 'waypoints': waypoints,
                     'waypoint_map': opts.get('gather_waypoint_map') or None,
                     'ground_only': bool(opts.get('gather_ground_only')),
@@ -344,6 +344,7 @@ class MacroService:
         def stop():
             return (self.closing.is_set() or not self.desired.is_set()
                     or self.mode != 'gathering' or self.request_generation != generation)
+        self._farm_routine = None
         def run():
             nav = None
             try:
@@ -356,6 +357,8 @@ class MacroService:
                 routine = GatherRoutine(nav, backend, backend.reader, log=log, stop=stop)
                 routine.node_store = GatherNodes(Path(__file__).resolve().parent.parent / 'data' / 'gather_nodes.sqlite3')
                 routine.min_stamina = opts.get('flight_min_stamina', 0.70)
+                from .gather_policy import GatherPolicy, load_policy
+                routine.policy = GatherPolicy(load_policy(opts.get('raw_options') or {}))
                 routine.names = set(opts['gather_names']) if opts['gather_names'] and not opts['gather_exclude'] else None
                 def refresh_names():
                     o = _parse_options()
@@ -382,6 +385,10 @@ class MacroService:
             except Exception as exc:
                 log(f'Coleta interrompida: {exc}')
             finally:
+                routine_done = getattr(self, '_farm_routine', None)
+                if routine_done is not None and getattr(routine_done, 'policy', None) is not None:
+                    try: log(routine_done.policy.summary(routine_done.stats))
+                    except Exception: pass
                 if nav is not None:
                     for fn in (nav.release_all, lambda: nav.set_running(False)):
                         try: fn()

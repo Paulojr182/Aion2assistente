@@ -43,6 +43,7 @@ class App:
         tk.Label(rail,text='Assistente de combate',bg='#101923',fg=MUTED,font=('Segoe UI',9)).pack(anchor='w',padx=22,pady=(0,30))
         ttk.Button(rail,text='Ataque automático',command=lambda:self.show('combat')).pack(fill='x',padx=12,pady=3)
         ttk.Button(rail,text='Missões',command=lambda:self.show('quests')).pack(fill='x',padx=12,pady=3)
+        ttk.Button(rail,text='Coleta',command=lambda:self.show('gather')).pack(fill='x',padx=12,pady=3)
         ttk.Button(rail,text='Como funciona',command=lambda:self.show('help')).pack(fill='x',padx=12,pady=3)
         self.sync_button=ttk.Button(rail,text='Sincronizar versão do jogo',command=self.sync_version)
         self.sync_button.pack(fill='x',padx=12,pady=(18,3))
@@ -139,13 +140,13 @@ class App:
             self.start()
 
     def refresh_action_labels(self):
-        label={'combat':'Iniciar ataque','quests':'Iniciar missões'}.get(self.current_page,'Iniciar')
+        label={'combat':'Iniciar ataque','quests':'Iniciar missões','gather':'Iniciar coleta'}.get(self.current_page,'Iniciar')
         suffix=f' ({self.hotkey_value})' if self.hotkey_value else ''
         self.start_button.configure(text=label+suffix)
         self.stop_button.configure(text='Parar'+suffix)
 
     def show(self,page):
-        if page not in ('combat', 'quests', 'help'):
+        if page not in ('combat', 'quests', 'gather', 'help'):
             return
         for child in self.content.winfo_children():child.destroy()
         if page=='help':
@@ -158,17 +159,18 @@ class App:
             tk.Label(self.content,text=text,bg=PANEL,fg=TEXT,justify='left',wraplength=650,padx=20,pady=20,font=('Segoe UI',11)).pack(fill='both',expand=True)
             return
         self.current_page=page
-        self.desired_task={'combat':'start','quests':'start_quests'}[page]
+        self.desired_task={'combat':'start','quests':'start_quests','gather':'start_gather'}[page]
         self.refresh_action_labels()
-        titles={'combat':'Ataque automático','quests':'Missões automáticas'}
+        titles={'combat':'Ataque automático','quests':'Missões automáticas','gather':'Coleta automática'}
         subtitles={
             'combat':'O assistente executa o combo e procura outro inimigo após a derrota. O painel informa se o jogo está em segundo plano.',
             'quests':'Seleciona a missão no rastreador, acompanha o deslocamento e ataca os inimigos ao chegar.',
+            'gather':'Vai de ponto em ponto coletando, voa até os pontos altos, revida ataques e faz pausas como um jogador.',
         }
         self.heading.configure(text=titles.get(page,'Ataque automático'))
         self.subtitle.configure(text=subtitles.get(page,subtitles['combat']))
         panel=tk.Frame(self.content,bg=PANEL);panel.pack(fill='both',expand=True)
-        section={'combat':'Combate e combo','quests':'Diário e objetivos'}.get(page,'Combate e combo')
+        section={'combat':'Combate e combo','quests':'Diário e objetivos','gather':'Coleta'}.get(page,'Combate e combo')
         tk.Label(panel,text=section,bg=PANEL,fg=GOLD,font=('Segoe UI',12,'bold')).pack(anchor='w',padx=22,pady=(20,12))
         tk.Label(panel,textvariable=self.status,bg=PANEL,fg=TEXT,justify='left',wraplength=650,font=('Segoe UI',12)).pack(anchor='w',padx=22,pady=(0,22))
         for label,variable in (('Macro do jogo',self.macro),('Seu HP',self.health),('Alvo',self.target),('Janela do jogo',self.game_focus)):
@@ -176,7 +178,10 @@ class App:
             tk.Label(row,text=label,bg=PANEL,fg=MUTED,width=16,anchor='w',font=('Segoe UI',10)).pack(side='left')
             tk.Label(row,textvariable=variable,bg=PANEL,fg=TEXT,anchor='w',font=('Segoe UI',11,'bold')).pack(side='left')
         note={'combat':'Macro do jogo: usa as habilidades e a ordem do macro que você configurou no AION 2, em qualquer tecla.',
-              'quests':'Deixe o rastreador de missões visível. A entrega é manual.'}.get(page,'')
+              'quests':'Deixe o rastreador de missões visível. A entrega é manual.',
+              'gather':'Fique perto dos recursos ao iniciar. O raio do farm é o mesmo da tela de ataque.'}.get(page,'')
+        if page == 'gather':
+            self.build_gather_settings(panel)
         if page == 'quests':
             box = tk.LabelFrame(panel, text='Missões do rastreador', bg=PANEL, fg=GOLD,
                                 font=('Segoe UI', 10, 'bold'), padx=12, pady=5)
@@ -398,6 +403,77 @@ class App:
                            variable=var, command=self.save_quest_selection, bg=PANEL, fg=TEXT,
                            selectcolor='#1b2c3f', activebackground=PANEL, activeforeground=TEXT,
                            font=('Segoe UI', 10)).pack(anchor='w')
+
+    def build_gather_settings(self, panel):
+        from aion.gather_policy import load_policy
+        opts = self.load_options()
+        policy = load_policy(opts)
+        box = tk.LabelFrame(panel, text='O que coletar e como', bg=PANEL, fg=GOLD,
+                            font=('Segoe UI', 10, 'bold'), padx=12, pady=8)
+        box.pack(fill='x', padx=22, pady=(6, 6))
+        row = tk.Frame(box, bg=PANEL); row.pack(fill='x', pady=2)
+        tk.Label(row, text='Recursos (separe com vírgula; vazio = todos):', bg=PANEL, fg=MUTED,
+                 font=('Segoe UI', 9)).pack(side='left')
+        names = tk.StringVar(value=opts.get('gather_targets', ''))
+        entry = ttk.Entry(row, textvariable=names, width=40); entry.pack(side='left', padx=8)
+        entry.bind('<FocusOut>', lambda e: self.save_option('gather_targets', names.get().strip()))
+        entry.bind('<Return>', lambda e: self.save_option('gather_targets', names.get().strip()))
+        flags = tk.Frame(box, bg=PANEL); flags.pack(fill='x', pady=2)
+
+        def flag(text, initial, setter):
+            var = tk.BooleanVar(value=initial)
+            tk.Checkbutton(flags, text=text, variable=var, command=lambda: setter(var.get()), bg=PANEL, fg=TEXT,
+                           selectcolor=PANEL, activebackground=PANEL, activeforeground=TEXT).pack(side='left', padx=(0, 14))
+        flag('Só no chão (não voar)', bool(opts.get('gather_ground_only')),
+             lambda v: self.save_option('gather_ground_only', v))
+        flag('Revidar quando atacado', policy['fight_back'], lambda v: self.save_gather_policy('fight_back', v))
+        flag('Pausas programadas', policy['break_enabled'], lambda v: self.save_gather_policy('break_enabled', v))
+        grid = tk.Frame(box, bg=PANEL); grid.pack(fill='x', pady=(6, 0))
+        # (rótulo, chave da política, opção avulsa, multiplicador, mín, máx, valor mostrado, passo)
+        fields = (
+            ('Voar com estamina a partir de (%)', None, 'flight_min_stamina_pct', 1, 0, 100,
+             float(opts.get('flight_min_stamina_pct', 70)), 5),
+            ('Pausa entre pontos, mín. (s)', 'interval_min_s', None, 1, 0, 60, policy['interval_min_s'], 0.5),
+            ('Pausa entre pontos, máx. (s)', 'interval_max_s', None, 1, 0, 60, policy['interval_max_s'], 0.5),
+            ('Descanso do ponto coletado (min)', 'node_rest_s', None, 60, 0, 120, policy['node_rest_s'] / 60, 1),
+            ('Tempo máximo de viagem (s)', 'travel_max_s', None, 1, 10, 600, policy['travel_max_s'], 5),
+            ('Largar ponto após N tentativas', 'drop_after', None, 1, 1, 20, policy['drop_after'], 1),
+            ('Falhas seguidas antes de esperar', 'fail_limit', None, 1, 1, 100, policy['fail_limit'], 1),
+            ('Espera após muitas falhas (min)', 'fail_wait_s', None, 60, 0, 120, policy['fail_wait_s'] / 60, 1),
+            ('Reiniciar se travado por (min)', 'stall_after_s', None, 60, 1, 120, policy['stall_after_s'] / 60, 1),
+            ('Pausa a cada (min)', 'break_every_s', None, 60, 5, 1440, policy['break_every_s'] / 60, 5),
+            ('Duração da pausa (min)', 'break_for_s', None, 60, 0, 120, policy['break_for_s'] / 60, 1),
+        )
+        for index, (label, key, option, scale, low, high, value, step) in enumerate(fields):
+            r, c = divmod(index, 2)
+            tk.Label(grid, text=label, bg=PANEL, fg=MUTED, font=('Segoe UI', 9), anchor='w').grid(
+                row=r, column=c * 2, sticky='w', padx=(0, 6), pady=2)
+            var = tk.StringVar(value=f'{value:g}')
+            spin = tk.Spinbox(grid, from_=low, to=high, increment=step, textvariable=var, width=6,
+                              bg='#1b2c3f', fg=TEXT, buttonbackground=PANEL, insertbackground=TEXT, relief='flat')
+            var.set(f'{value:g}')
+            spin.grid(row=r, column=c * 2 + 1, sticky='w', padx=(0, 18), pady=2)
+
+            def save(_event=None, var=var, key=key, option=option, scale=scale, low=low, high=high):
+                try:
+                    number = max(low, min(high, float(var.get().replace(',', '.'))))
+                except ValueError:
+                    return
+                if option:
+                    self.save_option(option, number)
+                else:
+                    self.save_gather_policy(key, number * scale)
+            spin.configure(command=save)
+            spin.bind('<FocusOut>', save)
+            spin.bind('<Return>', save)
+        tk.Label(box, text='As mudanças valem na próxima vez que iniciar a coleta. Pausas e tempos variam um pouco a cada vez.',
+                 bg=PANEL, fg=MUTED, font=('Segoe UI', 8)).pack(anchor='w', pady=(6, 0))
+
+    def save_gather_policy(self, key, value):
+        current = self.load_options().get('gather_policy')
+        current = dict(current) if isinstance(current, dict) else {}
+        current[key] = value
+        self.save_option('gather_policy', current)
 
     def save_quest_selection(self):
         self.save_option('quest_titles', {slot: self.quest_rows[slot][1]
@@ -671,7 +747,7 @@ class App:
     def apply_status(self,value):
         self.last_status=value
         if value.get('running') and value.get('player_maximum'):
-            self.relog_task = {'combat': 'start', 'quests': 'start_quests'}.get(value.get('routine'))
+            self.relog_task = {'combat': 'start', 'quests': 'start_quests', 'gathering': 'start_gather'}.get(value.get('routine'))
             self.player_lost_since = None
         if (value.get('requested_running') is False and value.get('state')=='stopped'
                 and not self.pending_start and not self.busy):
