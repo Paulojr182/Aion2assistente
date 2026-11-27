@@ -340,8 +340,20 @@ class MacroService:
         from .gather_routine import GatherRoutine
         from .gather_nodes import GatherNodes
         opts = _parse_options()
+        log_path = Path(__file__).resolve().parent.parent / 'data' / 'gather_log.txt'
+        try:
+            if log_path.is_file() and log_path.stat().st_size > 2_000_000:
+                log_path.replace(log_path.with_suffix('.old.txt'))
+        except OSError:
+            pass
         def log(msg):
             self._farm_message = msg
+            try:
+                with open(log_path, 'a', encoding='utf-8') as fh:
+                    fh.write(time.strftime('%H:%M:%S ') + str(msg) + '
+')
+            except OSError:
+                pass
         def stop():
             return (self.closing.is_set() or not self.desired.is_set()
                     or self.mode != 'gathering' or self.request_generation != generation)

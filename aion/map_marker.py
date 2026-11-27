@@ -89,6 +89,7 @@ class CenteredMapMarker:
 
     # --- marcação ----------------------------------------------------------------------------
     def mark(self, goal):
+        self.log('Trazendo o jogo para a frente e abrindo o mapa (M)...')
         if not self.bring_front():
             raise RuntimeError('O Windows não deixou trazer o jogo para a frente para marcar o mapa.')
         left, top, width, height = self._client()

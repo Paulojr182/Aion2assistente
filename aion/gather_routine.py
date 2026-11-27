@@ -416,7 +416,7 @@ class GatherRoutine:
         time.sleep(1.5)        # deixa o jogo carregar os spots da regiao
         return True
 
-    MAP_MIN_DISTANCE = 1500.0   # 15 m: abaixo disso não vale abrir o mapa
+    MAP_MIN_DISTANCE = 500.0    # 5 m: abaixo disso não vale abrir o mapa
 
     def map_approach(self, goal, interrupt):
         """Como o Gatherion: marca o destino no mapa (M) e deixa o jogo levar o personagem.
@@ -426,10 +426,14 @@ class GatherRoutine:
         """
         marker = getattr(self.nav, 'visual_map', None)
         if marker is None or not hasattr(marker, 'mark'):
+            self.log('Mapa desligado: indo sem marcar.')
             return None
         here = tuple(self.nav.position())
-        if math.dist(here[:2], goal[:2]) < self.MAP_MIN_DISTANCE:
+        flat = math.dist(here[:2], goal[:2])
+        if flat < self.MAP_MIN_DISTANCE:
+            self.log(f'Destino a {flat / 100:.0f} m na horizontal: perto demais para o mapa.')
             return None
+        self.log(f'Abrindo o mapa para marcar o destino a {flat / 100:.0f} m.')
         for _ in range(4):           # destinos longos são marcados em etapas
             if self.stop(): return 'cancelado'
             try:
