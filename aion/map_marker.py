@@ -65,14 +65,36 @@ class CenteredMapMarker:
                 return True
         return False
 
+    def prime_mouse(self):
+        """O jogo só aceita teclas com o mouse em cima da janela e movendo (flag 'mouse sobre o jogo')."""
+        import ctypes
+        left, top, width, height = self._client()
+        self.user32.SetCursorPos(left + width // 2, top + height // 2)
+
+        class MI(ctypes.Structure):
+            _fields_ = [('dx', ctypes.c_long), ('dy', ctypes.c_long), ('mouseData', ctypes.c_ulong),
+                        ('dwFlags', ctypes.c_ulong), ('time', ctypes.c_ulong), ('extra', ctypes.c_size_t)]
+
+        class MINPUT(ctypes.Structure):
+            _fields_ = [('type', ctypes.c_ulong), ('mi', MI)]
+        for _ in range(4):
+            for d in (2, -2):
+                move = MINPUT(0, MI(d, 0, 0, 0x0001, 0, 0))
+                self.user32.SendInput(1, ctypes.byref(move), ctypes.sizeof(MINPUT))
+                time.sleep(0.03)
+
+    VK = {MAP_SCAN: 0x4D, ESCAPE_SCAN: 0x1B}
+
     def key(self, scan):
         from ctypes import byref, sizeof
         from .auto_relog import INPUT, KI
+        self.prime_mouse()
+        vk = self.VK.get(scan, 0)
         down, up = INPUT(type=1), INPUT(type=1)
-        down.ki = KI(0, scan, 0x0008, 0, 0)
-        up.ki = KI(0, scan, 0x000A, 0, 0)
+        down.ki = KI(vk, scan, 0x0000, 0, 0)
+        up.ki = KI(vk, scan, 0x0002, 0, 0)
         self.user32.SendInput(1, byref(down), sizeof(INPUT))
-        time.sleep(0.08)
+        time.sleep(0.10)
         self.user32.SendInput(1, byref(up), sizeof(INPUT))
 
     def right_click(self, x, y):
@@ -87,6 +109,13 @@ class CenteredMapMarker:
         left, top, width, height = self._client()
         return ImageGrab.grab((left, top, left + width, top + height), all_screens=True)
 
+    @staticmethod
+    def screen_changed(before, after):
+        from PIL import ImageChops, ImageStat
+        small = (160, 90)
+        diff = ImageChops.difference(before.convert('L').resize(small), after.convert('L').resize(small))
+        return ImageStat.Stat(diff).mean[0] > 18
+
     # --- marcação ----------------------------------------------------------------------------
     def mark(self, goal):
         self.log('Trazendo o jogo para a frente e abrindo o mapa (M)...')
@@ -96,8 +125,15 @@ class CenteredMapMarker:
         units = self.units_override or UNITS_PER_PIXEL_1440 * 1440.0 / max(1, height)
         player = tuple(self.position())
         x, y, clamped = project(goal, player, (width, height), units, margin=round(height * 0.14))
+        closed = self.capture()
         self.key(MAP_SCAN)
         time.sleep(0.9)   # animação de abertura do mapa
+        if not self.screen_changed(closed, self.capture()):
+            self.log('O mapa não abriu com a primeira tecla M; tentando de novo.')
+            self.key(MAP_SCAN)
+            time.sleep(0.9)
+            if not self.screen_changed(closed, self.capture()):
+                raise RuntimeError('o jogo não abriu o mapa com a tecla M (confira a tecla do mapa no jogo)')
         try:
             if not self.foreground():
                 raise RuntimeError('O jogo perdeu o foco durante a marcação.')
