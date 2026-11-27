@@ -101,7 +101,7 @@ class GatherRoutine:
         self._visited = {}         # chave do ponto lembrado -> horário da última visita sem recurso
 
     # --- percepção ------------------------------------------------------------------------
-    def prompt(self):
+    def prompt(self, strict=True):
         """Botão 'F Coleta' visível e válido agora (mesma leitura validada do despacho)."""
         try:
             c = self.reader.contextual()
@@ -111,7 +111,7 @@ class GatherRoutine:
         self.debug('prompt', {k: c.get(k) for k in ('prompt_verified', 'dispatch_eligible', 'resolved_action', 'selection_enabled')})
         return bool(c.get('prompt_verified') and c.get('dispatch_eligible')
                     and c.get('resolved_action') in (197, 200) and c.get('selection_enabled')
-                    and (self.expected_gather_key is None
+                    and (not strict or self.expected_gather_key is None
                          or tuple(c.get('selected_key') or ()) == self.expected_gather_key))
 
     def attacked(self, snapshot):
@@ -639,7 +639,9 @@ class GatherRoutine:
                     snapshot = self.transport.snapshot()
                     if self.attacked(snapshot): return 'atacado'
                     prompt_reach = 450.0   # F visivel ja confirma o alcance (chao e voo)
-                    if math.dist(self.nav.position(), goal) < prompt_reach and self.prompt(): return 'F apareceu'
+                    if math.dist(self.nav.position(), goal) < prompt_reach and self.prompt(strict=False):
+                        self.expected_gather_key = None   # o F perto do destino vale, mesmo com outra chave de seleção
+                        return 'F apareceu'
                 except TRANSIENT as exc:            # leitura pegou o jogo no meio de uma atualizacao
                     self.debug('leitura_transitoria', str(exc)[:120])
                 return None
@@ -687,6 +689,10 @@ class GatherRoutine:
             if result in ('voo sem progresso', 'voo interrompido'):
                 self.log('Voo nao chegou nesse spot; pulando para o proximo.')
                 self.retry_at[ident] = time.monotonic() + self.policy.s['skip_retry_s']; continue
+            if result not in ('F apareceu', True) and self.prompt(strict=False):
+                self.log('F de coleta visível perto do destino; coletando.')
+                self.expected_gather_key = None
+                result = 'F apareceu'
             if result not in ('F apareceu', True):
                 self.ground_approaches.pop(node, None)
                 self.save_ground_approach(storage_key, None)
