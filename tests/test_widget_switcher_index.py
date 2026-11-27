@@ -36,11 +36,14 @@ class SwitcherGetterTests(unittest.TestCase):
         self.write(0x500000+520,struct.pack('<I',1))
         with self.assertRaises(ReflectionError):self.read()
 
-    def test_changed_getter_or_helper_signature_is_rejected(self):
-        for address in (self.base+0x1000,self.base+0x2000):
-            previous=self.memory[address];self.memory[address]=0
-            with self.subTest(address=address),self.assertRaises(ValueError):self.read()
-            self.memory[address]=previous
+    def test_changed_getter_signature_is_rejected(self):
+        self.memory[self.base+0x1000]=0
+        with self.assertRaises(ValueError):self.read()
+
+    def test_changed_slate_helper_uses_umg_property(self):
+        # patch de 25/11/2026: auxiliar Slate mudou; vale a propriedade UMG (offset 416)
+        self.memory[self.base+0x2000]=0
+        self.assertEqual(self.read(),2)
 
     def test_unknown_property_offset_does_not_use_special_reader(self):
         self.field.offset=420

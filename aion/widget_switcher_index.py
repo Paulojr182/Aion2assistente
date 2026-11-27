@@ -34,7 +34,9 @@ def read_widget_switcher_index(schema,panel,field):
         helper_rva,=template.targets(raw,rva,process.image_size)
         if (helper_rva>process.image_size-len(ATTRIBUTE_BYTES)
                 or schema.read(process.base+helper_rva,len(ATTRIBUTE_BYTES))!=ATTRIBUTE_BYTES):
-            raise ReflectionError('Getter do atributo Slate mudou.')
+            # Patch de 25/11/2026 mudou o auxiliar Slate. A propriedade UMG (mesmo campo, 416)
+            # é a que SetActiveWidgetIndex grava; usamos ela em vez de travar a leitura.
+            return struct.unpack('<i',schema.read(panel['address']+field.offset,4))[0]
         native=struct.unpack('<Q',schema.read(panel['address']+424,8))[0]
         if native:
             pointer(native)
