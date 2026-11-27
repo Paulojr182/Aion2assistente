@@ -371,11 +371,15 @@ class MacroService:
                 routine.memory = NodeMemory(Path(__file__).resolve().parent.parent / 'data' / 'gather_known_nodes.json')
                 routine.ground_only = ground_only
                 self._farm_routine = routine
+                try:
+                    start_center = tuple(nav.position())
+                except Exception:
+                    start_center = None
                 # So termina quando o usuario parar: qualquer encerramento interno recomeca o ciclo.
                 while not stop():
                     try:
                         routine.position_reset = False
-                        routine.run(radius=opts['radius'], center=opts['center'])
+                        routine.run(radius=opts['radius'], center=start_center)  # centro = onde a coleta comecou
                         if stop(): break
                         log('Rotina reiniciada; continuando o ciclo de pontos.')
                     except Exception as exc:

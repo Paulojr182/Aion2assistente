@@ -15,6 +15,9 @@ from .code_anchors import validate_captured_anchors, verify_code_anchors, recove
 from .metadata_templates import InstructionTemplate
 from .table_accessor import decode_table_accessor
 
+# Vínculo ator de ambiente -> info da definição (0x588 até o patch de 25/11/2026; agora 0x590).
+ENV_INFO_OFFSET = 1424
+
 REQUIRED_GATHER_SOURCE_ANCHORS = (
     'steam_host.retail_gather_profile:0x9e7eb5a',
     'steam_host.retail_gather_profile:0x9e7f1de',
@@ -219,9 +222,9 @@ def observe_gather_sources(process, roots, base, profile=None, *, include_catalo
             if identity in seen or 'AionEnvObj' not in actor['ancestry']:
                 continue
             seen.add(identity)
-            if actor['class_size'] < 1424:
+            if actor['class_size'] < 1432:
                 raise ReflectionError('Ator de ambiente não comporta o vínculo validado.')
-            info_bytes = process.read(actor['address']+1416, 8)
+            info_bytes = process.read(actor['address']+ENV_INFO_OFFSET, 8)
             info = struct.unpack('<Q', info_bytes)[0]
             if not info:
                 continue
@@ -249,7 +252,7 @@ def observe_gather_sources(process, roots, base, profile=None, *, include_catalo
                     distance = math.hypot(p1[0] - p2[0], p1[1] - p2[1])
                 else:
                     distance = math.dist(p1, p2)
-            if (process.read(actor['address']+1416, 8) != info_bytes
+            if (process.read(actor['address']+ENV_INFO_OFFSET, 8) != info_bytes
                     or process.read(info+40, 4) != definition_bytes
                     or process.read(found[0], 232) != definition):
                 raise TableReadError('Recurso mudou durante a leitura.')
