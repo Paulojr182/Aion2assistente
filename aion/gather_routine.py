@@ -96,6 +96,8 @@ class GatherRoutine:
         self._wp_index = -1
         self.min_stamina = FLIGHT_MIN_STAMINA
         self.policy = GatherPolicy()
+        self.memory = None         # NodeMemory: pontos de recurso já vistos
+        self._visited = {}         # chave do ponto lembrado -> horário da última visita sem recurso
 
     # --- percepção ------------------------------------------------------------------------
     def prompt(self):
@@ -279,6 +281,8 @@ class GatherRoutine:
                 skip('sem posicao lida', name); continue
             if player_world is not None and position.get('world') != player_world:
                 skip('posição fora do mundo atual', name); continue
+            if self.memory is not None:
+                self.memory.remember(self.map_scope, name, r['position']['position'])
             if self.radius and self.anchor is not None and math.dist(r['position']['position'][:2], self.anchor[:2]) > self.radius:
                 skip('fora do raio', name); continue
             node = self.node_key(r)
@@ -412,6 +416,68 @@ class GatherRoutine:
         time.sleep(1.5)        # deixa o jogo carregar os spots da regiao
         return True
 
+    def goto_known_node(self):
+        """Vai ao ponto de recurso lembrado mais próximo cujo descanso acabou."""
+        here = tuple(self.nav.position())
+        now = time.monotonic()
+        recent = {k for k, at in self._visited.items() if now - at < 60}
+        pick = self.memory.nearest_ready(self.map_scope, here, names=self.names, anchor=self.anchor,
+                                         radius=self.radius, exclude=recent)
+        if pick is None:
+            return False
+        dist, key, entry = pick
+        goal = tuple(entry['pos'])
+        self.log(f"Nada à vista; indo a um ponto conhecido de {entry['name']} a {dist / 100:.0f} m "
+                 f"({self.memory.count(self.map_scope)} pontos lembrados neste mapa).")
+        next_scan = time.monotonic()
+        travel_started = time.monotonic()
+
+        def interrupt():
+            nonlocal next_scan
+            if self.stop(): return 'cancelado'
+            if time.monotonic() - travel_started > self.policy.s['travel_max_s']: return 'tempo de viagem esgotado'
+            try:
+                if self.attacked(self.transport.snapshot()): return 'atacado'
+                if time.monotonic() >= next_scan:
+                    next_scan = time.monotonic() + 1.5
+                    if self.next_spot(self.policy.s['node_rest_s']) is not None:
+                        return 'recurso encontrado'
+            except TRANSIENT:
+                pass
+            return None
+
+        result = None
+        for _ in range(3):
+            if self.stop(): return False
+            try:
+                result = self.nav.go(goal, reach=400.0, interrupt=interrupt,
+                                     allow_flight=not self.ground_only and self.can_fly())
+            except TRANSIENT:
+                time.sleep(0.5); continue
+            except RuntimeError as exc:
+                self.log(f'Falha indo ao ponto conhecido ({exc}).')
+                release = getattr(self.nav, 'release_all', None)
+                if release: release()
+                break
+            if result == 'atacado':
+                self.defend(); continue
+            break
+        self._visited[key] = time.monotonic()
+        if result == 'recurso encontrado':
+            return True
+        if result == 'cancelado':
+            return False
+        time.sleep(1.5)  # deixa o jogo carregar os recursos da região
+        try:
+            found = self.next_spot(self.policy.s['node_rest_s']) is not None
+        except TRANSIENT:
+            found = True
+        if not found:
+            # ainda não renasceu: descansa esse ponto e segue para outro
+            self.memory.rest(self.map_scope, entry['name'], goal, self.policy.s['node_rest_s'])
+            self.memory.save()
+        return True
+
     def run(self, max_spots=None, radius=None, center=None):
         self.last_health = self.transport.snapshot().player_health
         self.radius = radius; self.anchor = tuple(center) if center else tuple(self.nav.position())
@@ -472,6 +538,8 @@ class GatherRoutine:
                         continue
                     if self.goto_next_waypoint():
                         waiting = False; continue
+                if self.memory is not None and not self.waiting_for_retry and self.goto_known_node():
+                    waiting = False; continue
                 skip = getattr(self, 'last_skip', '')
                 if not waiting or skip != getattr(self, '_shown_skip', None):
                     self._shown_skip = skip
@@ -605,6 +673,9 @@ class GatherRoutine:
                     self.ground_approaches[node] = ground_point
                     self.save_ground_approach(storage_key, ground_point)
             self.stats['spots'] += 1
+            if self.memory is not None:
+                self.memory.rest(self.map_scope, name, goal, self.policy.s['node_rest_s'])
+                self.memory.save()
             self.policy.success()
             self.pause(self.policy.interval())
         if settle_after_spot and land:

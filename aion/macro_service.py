@@ -364,8 +364,11 @@ class MacroService:
                     o = _parse_options()
                     return set(o['gather_names']) if o['gather_names'] and not o['gather_exclude'] else None
                 routine.refresh_names = refresh_names
-                routine.waypoints = list(opts.get('waypoints') or [])
-                routine.waypoint_map = opts.get('waypoint_map')
+                # Sem rota fixa: a coleta acha os recursos sozinha e lembra onde eles nascem.
+                routine.waypoints = []
+                routine.waypoint_map = None
+                from .gather_memory import NodeMemory
+                routine.memory = NodeMemory(Path(__file__).resolve().parent.parent / 'data' / 'gather_known_nodes.json')
                 routine.ground_only = ground_only
                 self._farm_routine = routine
                 # So termina quando o usuario parar: qualquer encerramento interno recomeca o ciclo.
@@ -389,6 +392,8 @@ class MacroService:
                 if routine_done is not None and getattr(routine_done, 'policy', None) is not None:
                     try: log(routine_done.policy.summary(routine_done.stats))
                     except Exception: pass
+                    if getattr(routine_done, 'memory', None) is not None:
+                        routine_done.memory.save(force=True)
                 if nav is not None:
                     for fn in (nav.release_all, lambda: nav.set_running(False)):
                         try: fn()
