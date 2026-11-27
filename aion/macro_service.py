@@ -350,8 +350,7 @@ class MacroService:
             self._farm_message = msg
             try:
                 with open(log_path, 'a', encoding='utf-8') as fh:
-                    fh.write(time.strftime('%H:%M:%S ') + str(msg) + '
-')
+                    fh.write(time.strftime('%H:%M:%S ') + str(msg) + chr(10))
             except OSError:
                 pass
         def stop():
