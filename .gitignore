@@ -1,7 +1,6 @@
 # Ferramentas e arquivos grandes
 .tools/
 dist/
-analysis_deps/
 __pycache__/
 *.pyc
 # Dumps e capturas grandes / gerados
