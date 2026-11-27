@@ -411,13 +411,21 @@ class App:
         box = tk.LabelFrame(panel, text='O que coletar e como', bg=PANEL, fg=GOLD,
                             font=('Segoe UI', 10, 'bold'), padx=12, pady=8)
         box.pack(fill='x', padx=22, pady=(6, 6))
-        row = tk.Frame(box, bg=PANEL); row.pack(fill='x', pady=2)
-        tk.Label(row, text='Recursos (separe com vírgula; vazio = todos):', bg=PANEL, fg=MUTED,
-                 font=('Segoe UI', 9)).pack(side='left')
-        names = tk.StringVar(value=opts.get('gather_targets', ''))
-        entry = ttk.Entry(row, textvariable=names, width=40); entry.pack(side='left', padx=8)
-        entry.bind('<FocusOut>', lambda e: self.save_option('gather_targets', names.get().strip()))
-        entry.bind('<Return>', lambda e: self.save_option('gather_targets', names.get().strip()))
+        tk.Label(box, text='Itens para coletar (nenhum marcado = coleta todos):', bg=PANEL, fg=MUTED,
+                 font=('Segoe UI', 9)).pack(anchor='w')
+        items = tk.Frame(box, bg=PANEL); items.pack(fill='x', pady=(2, 4))
+        selected = {x.strip() for x in opts.get('gather_targets', '').split(',') if x.strip()}
+        item_vars = {}
+
+        def save_items():
+            chosen = [name for name, var in item_vars.items() if var.get()]
+            self.save_option('gather_targets', ', '.join(chosen))
+        for index, name in enumerate(self.gather_item_names(selected)):
+            var = tk.BooleanVar(value=name in selected)
+            item_vars[name] = var
+            tk.Checkbutton(items, text=name, variable=var, command=save_items, bg=PANEL, fg=TEXT,
+                           selectcolor=PANEL, activebackground=PANEL, activeforeground=TEXT,
+                           anchor='w').grid(row=index // 4, column=index % 4, sticky='w', padx=(0, 14))
         flags = tk.Frame(box, bg=PANEL); flags.pack(fill='x', pady=2)
 
         def flag(text, initial, setter):
@@ -468,6 +476,23 @@ class App:
             spin.bind('<Return>', save)
         tk.Label(box, text='As mudanças valem na próxima vez que iniciar a coleta. Pausas e tempos variam um pouco a cada vez.',
                  bg=PANEL, fg=MUTED, font=('Segoe UI', 8)).pack(anchor='w', pady=(6, 0))
+
+    def gather_item_names(self, selected=()):
+        """Itens conhecidos: tabela de nomes + o que já foi visto no jogo + o que está marcado."""
+        from aion.friendly_names import GATHER_NAME_MAP
+        names = set(GATHER_NAME_MAP.values()) | set(selected)
+        try:
+            memory = json.loads((BASE / 'data' / 'gather_known_nodes.json').read_text('utf-8'))
+            for nodes in memory.values():
+                names.update(entry.get('name') for entry in nodes.values() if entry.get('name'))
+        except (OSError, ValueError, AttributeError):
+            pass
+        try:
+            debug = json.loads((BASE / 'data' / 'gather_debug.json').read_text('utf-8'))
+            names.update(t.get('friendly') for t in debug.get('targets', ()) if t.get('friendly'))
+        except (OSError, ValueError, AttributeError):
+            pass
+        return sorted(n for n in names if n and n != 'Recurso')
 
     def save_gather_policy(self, key, value):
         current = self.load_options().get('gather_policy')
