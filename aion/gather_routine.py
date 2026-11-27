@@ -416,6 +416,47 @@ class GatherRoutine:
         time.sleep(1.5)        # deixa o jogo carregar os spots da regiao
         return True
 
+    MAP_MIN_DISTANCE = 1500.0   # 15 m: abaixo disso não vale abrir o mapa
+
+    def map_approach(self, goal, interrupt):
+        """Como o Gatherion: marca o destino no mapa (M) e deixa o jogo levar o personagem.
+
+        Leva até a vertical do destino; a subida final (Od no alto) fica para o voo.
+        Devolve o motivo da interrupção, 'chegou', 'parado' ou None (sem mapa).
+        """
+        marker = getattr(self.nav, 'visual_map', None)
+        if marker is None or not hasattr(marker, 'mark'):
+            return None
+        here = tuple(self.nav.position())
+        if math.dist(here[:2], goal[:2]) < self.MAP_MIN_DISTANCE:
+            return None
+        for _ in range(4):           # destinos longos são marcados em etapas
+            if self.stop(): return 'cancelado'
+            try:
+                marker.mark(goal)
+            except RuntimeError as exc:
+                self.log(f'Não consegui marcar no mapa ({exc}); seguindo sem o mapa.')
+                return None
+            best = math.dist(tuple(self.nav.position())[:2], goal[:2])
+            improved_at = time.monotonic()
+            while True:
+                reason = interrupt()
+                if reason: return reason
+                time.sleep(0.3)
+                try:
+                    flat = math.dist(tuple(self.nav.position())[:2], goal[:2])
+                except TRANSIENT:
+                    continue
+                if flat < self.MAP_MIN_DISTANCE * 0.6:
+                    return 'chegou'
+                if flat < best - 50:
+                    best, improved_at = flat, time.monotonic()
+                elif time.monotonic() - improved_at > 4.0:
+                    break            # parou: chegou ao fim da etapa marcada ou travou
+            if math.dist(tuple(self.nav.position())[:2], goal[:2]) >= best + 200:
+                break
+        return 'parado'
+
     def goto_known_node(self):
         """Vai ao ponto de recurso lembrado mais próximo cujo descanso acabou."""
         here = tuple(self.nav.position())
@@ -450,6 +491,11 @@ class GatherRoutine:
         for _ in range(3):
             if self.stop(): return False
             try:
+                result = self.map_approach(goal, interrupt)
+                if result in ('cancelado', 'atacado', 'recurso encontrado', 'tempo de viagem esgotado'):
+                    if result == 'atacado':
+                        self.defend(); continue
+                    break
                 result = self.nav.go(goal, reach=400.0, interrupt=interrupt,
                                      allow_flight=not self.ground_only and self.can_fly())
             except TRANSIENT:
@@ -591,7 +637,11 @@ class GatherRoutine:
             transient = 0
             while not self.stop():
                 try:
-                    result = self.nav.go(approach, reach=110.0, interrupt=interrupt,
+                    early = self.map_approach(approach, interrupt)
+                    if early in ('cancelado', 'atacado', 'F apareceu', 'tempo de viagem esgotado'):
+                        result = early
+                    else:
+                        result = self.nav.go(approach, reach=110.0, interrupt=interrupt,
                                          allow_flight=approach == goal)
                 except TRANSIENT as exc:
                     transient += 1
