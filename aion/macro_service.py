@@ -67,6 +67,7 @@ def _parse_options():
                     'waypoint_map': opts.get('gather_waypoint_map') or None,
                     'ground_only': bool(opts.get('gather_ground_only')),
                     'visual_map': bool(opts.get('gather_visual_map')),
+                    'map_click': bool(opts.get('gather_map_click', True)),
                     'quest_slots': sorted(int(slot) for slot in opts.get('quest_titles', {})
                                           if slot in ('1', '2', '3', '4', '5'))
                                    if isinstance(opts.get('quest_titles'), dict)
@@ -351,7 +352,11 @@ class MacroService:
                 ground_only = bool(opts.get('ground_only'))
                 nav = RouteNavigator(backend, backend.reader, log=log, flight=not ground_only)
                 calibration = Path(__file__).resolve().parent.parent / 'data' / 'gather_map.json'
-                if opts.get('visual_map'):
+                if opts.get('map_click', True):
+                    # Como o Gatherion: abre o mapa (M), marca o destino e o jogo leva o personagem.
+                    from .map_marker import CenteredMapMarker
+                    nav.visual_map = CenteredMapMarker(backend.reader.window, nav.position, log=log)
+                elif opts.get('visual_map'):
                     from .visual_map_navigation import VisualMapNavigation
                     nav.visual_map = VisualMapNavigation.load(calibration, backend.reader.window)
                 routine = GatherRoutine(nav, backend, backend.reader, log=log, stop=stop)

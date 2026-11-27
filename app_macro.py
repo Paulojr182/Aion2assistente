@@ -432,6 +432,8 @@ class App:
             var = tk.BooleanVar(value=initial)
             tk.Checkbutton(flags, text=text, variable=var, command=lambda: setter(var.get()), bg=PANEL, fg=TEXT,
                            selectcolor=PANEL, activebackground=PANEL, activeforeground=TEXT).pack(side='left', padx=(0, 14))
+        flag('Ir marcando no mapa (M)', bool(opts.get('gather_map_click', True)),
+             lambda v: self.save_option('gather_map_click', v))
         flag('Só no chão (não voar)', bool(opts.get('gather_ground_only')),
              lambda v: self.save_option('gather_ground_only', v))
         flag('Revidar quando atacado', policy['fight_back'], lambda v: self.save_gather_policy('fight_back', v))
