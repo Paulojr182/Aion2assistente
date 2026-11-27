@@ -92,19 +92,19 @@ def widget_visibility(schema,widget,layout,definitions):
         count=struct.unpack('<i',schema.read(control+8,4))[0]
         if not 0<=count<=1000000:raise ReflectionError('Contagem compartilhada de Slate inválida.')
         if count==0:continue
-        flags=schema.read(slate+380,1)[0]
+        flags=schema.read(slate+57,1)[0]
         return {'locally_visible':bool(flags&25),'slate_source':label,'native_predicate_validated':True}
     return {'locally_visible':False,'slate_source':'absent','native_predicate_validated':True}
 
 
 def widget_availability(schema,widget,layout,definitions):
-    """Original ActionSnapshot.visible reads flags/enabled at Slate + 380/381."""
+    """Original ActionSnapshot.visible reads flags/enabled at Slate + 57/58 (era 380/381 antes do patch de 25/11)."""
     result=widget_visibility(schema,widget,layout,definitions)
     if result['slate_source']=='absent':return {**result,'locally_enabled':False,'available':False}
     offset=272 if result['slate_source']=='primary' else 256
     slate,control=struct.unpack('<QQ',schema.read(widget['address']+offset,16))
     if not slate or not control:raise ReflectionError('Referência Slate mudou durante a disponibilidade.')
-    flags,enabled=schema.read(slate+380,2)
+    flags,enabled=schema.read(slate+57,2)
     if enabled not in (0,1):raise ReflectionError('Habilitação Slate não é booleana.')
     if bool(flags&25)!=result['locally_visible']:
         raise ReflectionError('Visibilidade Slate mudou durante a leitura.')

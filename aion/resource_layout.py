@@ -36,6 +36,17 @@ def validate_resource_code(read,image_size,source_rva,definitions):
                         hits.update(lo+m.start() for m in code_pattern(records[name]).finditer(window))
                 if len(hits)==1:found=hits.pop()
             if found is None:
+                try:   # diagnostico para atualizar a assinatura (somente leitura)
+                    import json
+                    from pathlib import Path
+                    dump={'name':name,'source_rva':source_rva,'expected_rva':rva,
+                          'window_start':max(0,rva-0x3000),
+                          'window':read(max(0,rva-0x3000),0x6000+len(template.expected)).hex(),
+                          'source_bytes':read(source_rva,0x200).hex()}
+                    Path(__file__).resolve().parent.parent.joinpath('data','resource_debug.json').write_text(
+                        json.dumps(dump),encoding='utf-8')
+                except Exception:
+                    pass
                 raise ResourceLayoutError('Corpo nativo de recursos diverge: '+name)
             rva=found;raw=read(rva,len(template.expected))
         targets[name]=tuple(rva+end+struct.unpack_from('<i',raw,offset)[0] for offset,end in template.operands)

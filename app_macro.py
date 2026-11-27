@@ -1,4 +1,4 @@
-"""Focused desktop panel: native combo macro and automatic next enemy."""
+"""Desktop panel for automatic combat and tracked quests."""
 import json,queue,subprocess,threading,time,uuid
 from pathlib import Path
 import tkinter as tk
@@ -6,6 +6,7 @@ from tkinter import ttk, messagebox
 from aion.taskbar_status import set_overlay
 from aion.attack_hotkey import AttackHotkey, parse_hotkey, capture_key
 from aion.combat_protocol import request
+from aion.friendly_names import monster_display_label
 
 BASE=Path(__file__).resolve().parent
 
@@ -22,7 +23,7 @@ class App:
     def __init__(self,root):
         self.root=root;self.events=queue.Queue();self.pipe=None
         self.busy=False;self.want_running=False;self.pending_stop=False;self.pending_start=False;self.closing=False
-        self.current_page='combat';self.desired_task='start'
+        self.current_page='combat';self.desired_task='start';self.requested_task='start'
         self.pending_scan_page = None
         self.active_target_scan = None
         self.quest_rows = {}
@@ -41,7 +42,6 @@ class App:
         tk.Label(rail,text='AION 2',bg='#101923',fg=GOLD,font=('Segoe UI',26,'bold')).pack(anchor='w',padx=22,pady=(28,2))
         tk.Label(rail,text='Assistente de combate',bg='#101923',fg=MUTED,font=('Segoe UI',9)).pack(anchor='w',padx=22,pady=(0,30))
         ttk.Button(rail,text='Ataque automático',command=lambda:self.show('combat')).pack(fill='x',padx=12,pady=3)
-        ttk.Button(rail,text='Coleta',command=lambda:self.show('gathering')).pack(fill='x',padx=12,pady=3)
         ttk.Button(rail,text='Missões',command=lambda:self.show('quests')).pack(fill='x',padx=12,pady=3)
         ttk.Button(rail,text='Como funciona',command=lambda:self.show('help')).pack(fill='x',padx=12,pady=3)
         self.sync_button=ttk.Button(rail,text='Sincronizar versão do jogo',command=self.sync_version)
@@ -51,11 +51,12 @@ class App:
         self.badge=tk.Label(body,text='Pronto para conectar',bg='#302b22',fg=GOLD,padx=12,pady=8,font=('Segoe UI',10,'bold'))
         self.badge.pack(anchor='w',pady=(0,22))
         self.heading=tk.Label(body,text='Ataque automático',bg=BG,fg=TEXT,font=('Segoe UI',25,'bold'));self.heading.pack(anchor='w')
-        self.subtitle=tk.Label(body,text='O macro executa o combo. Ao eliminar o alvo, o assistente procura outro inimigo.',
+        self.subtitle=tk.Label(body,text='O assistente executa o combo e procura outro inimigo após a derrota. O painel informa se o jogo está em segundo plano.',
             bg=BG,fg=MUTED,justify='left',wraplength=690,font=('Segoe UI',10));self.subtitle.pack(anchor='w',pady=(9,22))
         footer=tk.Frame(body,bg=BG);footer.pack(side='bottom',fill='x',pady=(12,0))
         self.content=tk.Frame(body,bg=BG);self.content.pack(fill='both',expand=True)
         self.status=tk.StringVar(value='Abra o AION 2 e entre no personagem para iniciar.')
+        self.game_focus=tk.StringVar(value='—')
         self.health=tk.StringVar(value='—');self.target=tk.StringVar(value='Nenhum alvo confirmado')
         self.macro=tk.StringVar(value='—');self.detail=tk.StringVar(value='')
         self.hotkey_path=BASE/'data'/'attack_hotkey.json'
@@ -74,10 +75,11 @@ class App:
         self.connect_button.pack(side='left',padx=(12,0))
         self.relog_task=None;self.player_lost_since=None;self.relogging=False
         self.auto_relog_var=tk.BooleanVar(value=bool(self.load_options().get('auto_relog')))
-        tk.Checkbutton(footer,text='Reentrar se cair por inatividade',variable=self.auto_relog_var,
+        self.relog_button = tk.Checkbutton(footer,text='Reentrar se cair por inatividade',variable=self.auto_relog_var,
                        command=lambda:self.save_option('auto_relog',self.auto_relog_var.get()),
                        bg=BG,fg=TEXT,selectcolor='#1b2c3f',activebackground=BG,activeforeground=TEXT,
-                       font=('Segoe UI',9)).pack(side='left',padx=(12,0))
+                       font=('Segoe UI',9))
+        self.relog_button.pack(side='left',padx=(12,0))
         self.start_button=ttk.Button(footer,text='Iniciar ataque',style='Accent.TButton',command=self.start)
         self.start_button.pack(side='right')
         self.stop_button=ttk.Button(footer,text='Parar',state='disabled',command=self.stop);self.stop_button.pack(side='right',padx=(0,10))
@@ -137,43 +139,43 @@ class App:
             self.start()
 
     def refresh_action_labels(self):
-        label={'combat':'Iniciar ataque','gathering':'Iniciar coleta','quests':'Iniciar missões'}.get(self.current_page,'Iniciar')
+        label={'combat':'Iniciar ataque','quests':'Iniciar missões'}.get(self.current_page,'Iniciar')
         suffix=f' ({self.hotkey_value})' if self.hotkey_value else ''
         self.start_button.configure(text=label+suffix)
         self.stop_button.configure(text='Parar'+suffix)
 
     def show(self,page):
+        if page not in ('combat', 'quests', 'help'):
+            return
         for child in self.content.winfo_children():child.destroy()
         if page=='help':
             self.heading.configure(text='Como funciona')
+            self.subtitle.configure(text='Ataque automático e missões do rastreador.')
             text=('1. Ataque automático: escolha "Macro do jogo" (o macro configurado no próprio AION 2) ou "Combo de skills" '
                   '(monte a sequência com as skills dos slots 1 a 8 da barra e o tempo de espera de cada uma).\n\n'
-                  '2. Coleta: marque os recursos, ajuste o raio e a estamina mínima de voo. Ele vai sempre ao spot mais próximo, no chão ou no alto.\n\n'
-                  '3. Nos spots altos, só no ajuste final, o jogo vem para a frente e o mouse é usado por alguns segundos.\n\n'
-                  '4. Clique em Parar para encerrar. O jogo pode permanecer ao fundo enquanto você usa outros aplicativos.')
+                  '2. Missões: mantenha o rastreador visível, atualize a lista e marque as missões que deseja executar.\n\n'
+                  '3. Para encerrar o ataque ou as missões, clique em Parar.')
             tk.Label(self.content,text=text,bg=PANEL,fg=TEXT,justify='left',wraplength=650,padx=20,pady=20,font=('Segoe UI',11)).pack(fill='both',expand=True)
             return
         self.current_page=page
-        self.desired_task={'combat':'start','gathering':'start_gather','quests':'start_quests'}.get(page,'start')
+        self.desired_task={'combat':'start','quests':'start_quests'}[page]
         self.refresh_action_labels()
-        titles={'combat':'Ataque automático','gathering':'Coleta nativa','quests':'Missões nativas'}
+        titles={'combat':'Ataque automático','quests':'Missões automáticas'}
         subtitles={
-            'combat':'O macro executa o combo. Ao eliminar o alvo, o assistente procura outro inimigo.',
-            'gathering':'Farm contínuo: vai sempre ao recurso marcado mais próximo dentro do raio, no chão ou no alto. Spots no alto exigem a estamina de voo mínima abaixo.',
+            'combat':'O assistente executa o combo e procura outro inimigo após a derrota. O painel informa se o jogo está em segundo plano.',
             'quests':'Seleciona a missão no rastreador, acompanha o deslocamento e ataca os inimigos ao chegar.',
         }
         self.heading.configure(text=titles.get(page,'Ataque automático'))
         self.subtitle.configure(text=subtitles.get(page,subtitles['combat']))
         panel=tk.Frame(self.content,bg=PANEL);panel.pack(fill='both',expand=True)
-        section={'combat':'Combate e combo','gathering':'Coleta e aproximação','quests':'Diário e objetivos'}.get(page,'Combate e combo')
+        section={'combat':'Combate e combo','quests':'Diário e objetivos'}.get(page,'Combate e combo')
         tk.Label(panel,text=section,bg=PANEL,fg=GOLD,font=('Segoe UI',12,'bold')).pack(anchor='w',padx=22,pady=(20,12))
         tk.Label(panel,textvariable=self.status,bg=PANEL,fg=TEXT,justify='left',wraplength=650,font=('Segoe UI',12)).pack(anchor='w',padx=22,pady=(0,22))
-        for label,variable in (('Macro do jogo',self.macro),('Seu HP',self.health),('Alvo',self.target)):
+        for label,variable in (('Macro do jogo',self.macro),('Seu HP',self.health),('Alvo',self.target),('Janela do jogo',self.game_focus)):
             row=tk.Frame(panel,bg=PANEL);row.pack(fill='x',padx=22,pady=7)
             tk.Label(row,text=label,bg=PANEL,fg=MUTED,width=16,anchor='w',font=('Segoe UI',10)).pack(side='left')
             tk.Label(row,textvariable=variable,bg=PANEL,fg=TEXT,anchor='w',font=('Segoe UI',11,'bold')).pack(side='left')
         note={'combat':'Macro do jogo: usa as habilidades e a ordem do macro que você configurou no AION 2, em qualquer tecla.',
-              'gathering':'O mouse fica livre. Só nos spots altos, no ajuste final, o jogo vem para a frente e o mouse é usado por alguns segundos e devolvido. Sem spot no raio: pousa (V) e espera nascer. Espaço na mochila não é conferido.',
               'quests':'Deixe o rastreador de missões visível. A entrega é manual.'}.get(page,'')
         if page == 'quests':
             box = tk.LabelFrame(panel, text='Missões do rastreador', bg=PANEL, fg=GOLD,
@@ -187,7 +189,7 @@ class App:
             self.quest_list = tk.Frame(box, bg=PANEL)
             self.quest_list.pack(fill='x')
             self.render_quest_list()
-        if page in ('combat', 'gathering'):
+        if page == 'combat':
             opts = self.load_options()
             area_frame = tk.Frame(panel, bg=PANEL)
             area_frame.pack(fill='x', padx=22, pady=(10, 10))
@@ -196,56 +198,23 @@ class App:
             geo_box = tk.LabelFrame(area_frame, text='Área e Comportamento', bg=PANEL, fg=GOLD, font=('Segoe UI', 10, 'bold'), padx=12, pady=10)
             geo_box.pack(side='left', fill='both', expand=True, padx=(0, 10))
 
-            saved_pos = opts.get('combat_positions', '')
-            self.center_var = tk.StringVar(value=f"Centro salvo: {saved_pos}" if saved_pos else "Centro salvo: Não marcado")
-            if page == 'gathering':
-                tk.Label(geo_box, textvariable=self.center_var, bg=PANEL, fg=TEXT, font=('Segoe UI', 9)).pack(anchor='w', pady=(0, 6))
-                ttk.Button(geo_box, text='Marcar minha posição', command=lambda: self.mark_position(page)).pack(anchor='w', pady=(0, 8))
-            if page == 'gathering':
-                wp_count = len([x for x in opts.get('gather_waypoints', '').split(';') if x.strip()])
-                self.waypoints_var = tk.StringVar(value=f'Pontos de rota: {wp_count}')
-                wp_row = tk.Frame(geo_box, bg=PANEL)
-                wp_row.pack(fill='x', pady=(0, 8))
-                tk.Label(wp_row, textvariable=self.waypoints_var, bg=PANEL, fg=TEXT, font=('Segoe UI', 9)).pack(side='left', padx=(0, 8))
-                ttk.Button(wp_row, text='Adicionar ponto aqui', command=self.add_waypoint).pack(side='left', padx=(0, 4))
-                ttk.Button(wp_row, text='Remover último', command=self.remove_last_waypoint).pack(side='left', padx=(0, 4))
-                ttk.Button(wp_row, text='Limpar pontos', command=self.clear_waypoints).pack(side='left')
-                self.waypoints_list_var = tk.StringVar()
-                tk.Label(geo_box, textvariable=self.waypoints_list_var, bg=PANEL, fg=MUTED, justify='left',
-                         font=('Consolas', 9)).pack(anchor='w', pady=(0, 8))
-                self.show_waypoints()
-
             radius_row = tk.Frame(geo_box, bg=PANEL)
             radius_row.pack(fill='x')
             tk.Label(radius_row, text='Raio:', bg=PANEL, fg=MUTED, font=('Segoe UI', 9)).pack(side='left')
             self.radius_var = tk.StringVar(value=str(opts.get('circle_radius_m', '50')))
             self.slider(radius_row, self.radius_var, 10, 1000, 5, ' m', self.save_radius)
-            tk.Label(geo_box, text=('Raio medido a partir de onde você der play.' if page == 'combat' else
-                                    'Raio medido a partir do centro salvo (ou de onde você iniciar, se não marcado).'),
+            tk.Label(geo_box, text='Raio medido a partir de onde você iniciar o ataque.',
                      bg=PANEL, fg=MUTED, font=('Segoe UI', 8)).pack(anchor='w', pady=(2, 0))
-            if page == 'gathering':
-                stamina_row = tk.Frame(geo_box, bg=PANEL)
-                stamina_row.pack(fill='x', pady=(10, 0))
-                tk.Label(stamina_row, text='Estamina mín. de voo:', bg=PANEL, fg=MUTED, font=('Segoe UI', 9)).pack(side='left')
-                self.stamina_var = tk.StringVar(value=str(opts.get('flight_min_stamina_pct', 70)))
-                self.slider(stamina_row, self.stamina_var, 0, 100, 5, '%', self.save_stamina)
-                tk.Label(geo_box, text='Abaixo disso ele coleta só no chão; acima, sobe para os spots altos.',
-                         bg=PANEL, fg=MUTED, font=('Segoe UI', 8)).pack(anchor='w', pady=(2, 0))
-                self.ground_only_var = tk.BooleanVar(value=bool(opts.get('gather_ground_only')))
-                tk.Checkbutton(geo_box, text='Só no chão (nunca voar)', variable=self.ground_only_var,
-                               command=lambda: self.save_option('gather_ground_only', self.ground_only_var.get()),
-                               bg=PANEL, fg=TEXT, selectcolor='#1b2c3f', activebackground=PANEL, activeforeground=TEXT,
-                               font=('Segoe UI', 9)).pack(anchor='w', pady=(8, 0))
 
             # Right box: Target selection
-            target_box_title = 'Alvos de combate' if page == 'combat' else 'Recursos para coletar'
+            target_box_title = 'Alvos de combate'
             target_box = tk.LabelFrame(area_frame, text=target_box_title, bg=PANEL, fg=GOLD, font=('Segoe UI', 10, 'bold'), padx=12, pady=10)
             target_box.pack(side='right', fill='both', expand=True)
 
-            target_field = 'combat_targets' if page == 'combat' else 'gather_targets'
+            target_field = 'combat_targets'
             saved_targets = [x.strip() for x in opts.get(target_field, '').split(',') if x.strip()]
 
-            default_pool = list(saved_targets) if saved_targets else ([] if page == 'combat' else ['Coriolus', 'Od'])
+            default_pool = list(saved_targets)
 
             self.target_pool = list(default_pool)
             self.target_vars = {}
@@ -299,8 +268,8 @@ class App:
         ttk.Button(btns, text='+ Adicionar skill', command=lambda: (self.add_combo_row(1, 1.0), self.save_combo())).pack(side='left', padx=(0, 6))
         tk.Label(btns, text='Slot = posição da skill na barra (1 a 8). Espera = segundos até a próxima. A sequência se repete.',
                  bg=PANEL, fg=MUTED, font=('Segoe UI', 8)).pack(side='left')
-        from aion.macro_service import parse_combo
-        for slot, wait in parse_combo(opts.get('combat_combo', '')) or ((1, 1.0), (2, 1.0), (3, 1.0)):
+        from aion.macro_service import DEFAULT_COMBO, parse_combo
+        for slot, wait in parse_combo(opts.get('combat_combo', '')) or DEFAULT_COMBO:
             self.add_combo_row(slot, wait)
 
     def add_combo_row(self, slot, wait):
@@ -338,7 +307,7 @@ class App:
     # --- sincronizacao com a versao do jogo ------------------------------------------------
     def sync_version(self):
         if self.pipe is not None and self.last_status.get('running'):
-            messagebox.showinfo('Sincronizar', 'Pare o ataque ou a coleta antes de sincronizar.'); return
+            messagebox.showinfo('Sincronizar', 'Pare a rotina ativa antes de sincronizar.'); return
         if not messagebox.askyesno('Sincronizar versão do jogo',
                 'Use depois que o AION 2 atualizar.\n\nO jogo precisa estar aberto (pode estar na tela de personagem ou já logado). '
                 'O Windows vai pedir permissão de administrador. Leva até 1 minuto.\n\nContinuar?'):
@@ -366,6 +335,12 @@ class App:
     def sync_done(self, result):
         self.sync_button.configure(state='normal', text='Sincronizar versão do jogo')
         msg = result.get('message') or ('Sincronizado.' if result.get('ok') else 'Falha na sincronização.')
+        missing = result.get('missing_essential') or []
+        if not result.get('ok') and any(isinstance(entry, (list, tuple)) and len(entry) >= 2
+                                         and entry[1] == 'macro_start_state' for entry in missing):
+            msg = ('A versão atual do AION 2 é incompatível com o acionamento do macro neste assistente. '
+                   'Isso afeta o Ataque automático e o combate das Missões. '
+                   'A sincronização deixou a configuração intacta.')
         self.status.set(msg)
         (messagebox.showinfo if result.get('ok') else messagebox.showwarning)('Sincronizar versão do jogo', msg)
         if result.get('ok') and result.get('moved') and self.pipe is not None:
@@ -385,7 +360,7 @@ class App:
             try:
                 from aion.auto_relog import find_game_window
                 from aion.quest_tracker import (capture_quest_tracker, find_quest_rows,
-                                                quest_title_key, quest_title_preview)
+                                                quest_row_key, quest_title_preview)
                 session = json.loads((BASE / 'data' / 'combat_session.json').read_text('utf-8'))
                 if session.get('pipe_name') != pipe:
                     raise RuntimeError('A conexão mudou. Atualize a lista novamente.')
@@ -393,7 +368,7 @@ class App:
                 rows = {}
                 for slot, match in find_quest_rows(image).items():
                     preview = quest_title_preview(image, *match)
-                    rows[str(slot)] = preview, quest_title_key(preview, match[1])
+                    rows[str(slot)] = preview, quest_row_key(image, *match)
                 message = (f'{len(rows)} missões encontradas. Marque as que quer fazer.'
                            if rows else 'Nenhuma missão encontrada. Deixe o rastreador visível.')
             except (ImportError, OSError, RuntimeError, KeyError, ValueError) as exc:
@@ -438,6 +413,9 @@ class App:
         return {}
 
     def save_option(self, key, value):
+        self.save_options({key: value})
+
+    def save_options(self, values):
         p = BASE / 'data' / 'profile.json'
         data = {'schema': 1, 'options': {}}
         if p.is_file():
@@ -445,53 +423,9 @@ class App:
                 data = json.loads(p.read_text(encoding='utf-8'))
             except Exception:
                 pass
-        data.setdefault('options', {})[key] = value
+        data.setdefault('options', {}).update(values)
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding='utf-8')
-
-    def mark_position(self, page):
-        pos = self.last_status.get('player_position')
-        if not pos:
-            self.status.set('Posição atual indisponível. Conecte ao jogo para ler sua posição.')
-            return
-        pos_str = f"{pos[0]:.1f}, {pos[1]:.1f}, {pos[2]:.1f}"
-        self.save_option('combat_positions', pos_str)
-        if hasattr(self, 'center_var'):
-            self.center_var.set(f"Centro salvo: {pos_str}")
-        self.status.set(f"Posição marcada com sucesso: ({pos_str})")
-
-    def waypoint_list(self):
-        return [x.strip() for x in self.load_options().get('gather_waypoints', '').split(';') if x.strip()]
-
-    def show_waypoints(self, points=None):
-        points = self.waypoint_list() if points is None else points
-        if hasattr(self, 'waypoints_var'):
-            self.waypoints_var.set(f'Pontos de rota: {len(points)}')
-        if hasattr(self, 'waypoints_list_var'):
-            self.waypoints_list_var.set('\n'.join(f'Ponto {i}: {p}' for i, p in enumerate(points, 1))
-                                        or 'Nenhum ponto. Vá até o local e clique em "Adicionar ponto aqui".')
-
-    def remove_last_waypoint(self):
-        points = self.waypoint_list()[:-1]
-        self.save_option('gather_waypoints', '; '.join(points))
-        self.show_waypoints(points)
-        self.status.set('Último ponto removido.')
-
-    def add_waypoint(self):
-        pos = self.last_status.get('player_position')
-        if not pos:
-            self.status.set('Posição atual indisponível. Conecte ao jogo para ler sua posição.')
-            return
-        points = [x.strip() for x in self.load_options().get('gather_waypoints', '').split(';') if x.strip()]
-        points.append(f"{pos[0]:.1f}, {pos[1]:.1f}, {pos[2]:.1f}")
-        self.save_option('gather_waypoints', '; '.join(points))
-        self.show_waypoints(points)
-        self.status.set(f'Ponto {len(points)} adicionado à rota.')
-
-    def clear_waypoints(self):
-        self.save_option('gather_waypoints', '')
-        self.show_waypoints([])
-        self.status.set('Pontos de rota apagados.')
 
     def slider(self, parent, var, low, high, step, unit, on_save):
         """Barra deslizante ligada a uma StringVar (o valor salvo continua numerico)."""
@@ -511,14 +445,6 @@ class App:
         scale.bind('<KeyRelease>', lambda e: on_save())
         tk.Label(parent, textvariable=shown, bg=PANEL, fg=GOLD, width=7, anchor='w', font=('Segoe UI', 10, 'bold')).pack(side='left')
         return scale
-
-    def save_stamina(self):
-        if hasattr(self, 'stamina_var'):
-            try:
-                v = max(0.0, min(100.0, float(self.stamina_var.get().strip().replace('%', ''))))
-                self.save_option('flight_min_stamina_pct', v); self.stamina_var.set(f'{v:g}')
-            except ValueError:
-                pass
 
     def save_radius(self):
         if hasattr(self, 'radius_var'):
@@ -581,7 +507,7 @@ class App:
             self.target_status_var.set('Escaneando região com base no raio configurado...')
 
     def poll_target_scan(self, pipe, page):
-        task = 'scan_mobs' if page == 'combat' else 'scan_gatherables'
+        task = 'scan_mobs'
         try:
             data = request(pipe, task)
         except (OSError, ValueError, RuntimeError) as exc:
@@ -610,8 +536,8 @@ class App:
         data, page = result_tuple
         if page != self.current_page or not hasattr(self, 'chk_frame'):
             return
-        field = 'combat_targets' if page == 'combat' else 'gather_targets'
-        new_items = data.get('monsters' if page == 'combat' else 'gatherables', [])
+        field = 'combat_targets'
+        new_items = data.get('monsters', [])
         self.nearby_targets_set = set(new_items)
         if new_items:
             old_vars = getattr(self, 'target_vars', {})
@@ -647,27 +573,33 @@ class App:
                 self.target_vars[item] = var
             is_near = item in self.nearby_targets_set
             tag = "nas proximidades" if is_near else "fora das proximidades agora"
-            text = f"{item} · {tag}"
+            label = monster_display_label(item) if field == 'combat_targets' else item
+            text = f"{label} · {tag}"
             chk = ttk.Checkbutton(self.chk_frame, text=text, variable=var,
                                   command=lambda f=field: self.on_target_toggle(f))
             chk.pack(anchor='w', pady=2)
 
-    def job(self,callback):
+    def job(self,callback,*,error_kind='error'):
         if self.busy:return False
         self.busy=True
         def run():
             try:self.events.put(callback())
-            except (OSError,ValueError,RuntimeError) as exc:self.events.put(('error',str(exc)))
+            except (OSError,ValueError,RuntimeError) as exc:self.events.put((error_kind,str(exc)))
             finally:self.events.put(('job_done',None))
         threading.Thread(target=run,daemon=True).start();return True
 
     def start(self):
+        if self.busy or self.pending_stop or self.want_running or self.last_status.get('running'):
+            return
         if self.current_page == 'quests':
             if self.quest_scan_pending or not any(var.get() for var in self.quest_vars.values()):
                 self.quest_list_status.set('Atualize a lista e marque pelo menos uma missão.')
                 return
             self.save_quest_selection()
-        self.save_radius(); self.save_stamina(); self.save_combo()   # garante que o servico leia os valores atuais
+        if self.current_page == 'combat':
+            self.save_radius()
+            self.save_combo()
+        self.requested_task = self.desired_task
         self.want_running=True;self.pending_stop=False
         self.start_button.configure(state='disabled');self.stop_button.configure(state='normal');self.detail.set('')
         if self.pipe is not None and self.last_status.get('state')!='error':
@@ -686,29 +618,41 @@ class App:
         self.pipe=None;self.last_status={};self.cancel_connect.clear();token=uuid.uuid4().hex
         self.badge.configure(text='Conectando…');self.status.set('Validando o jogo. Aguarde a confirmação do Windows, se aparecer.')
         def connect():
-            data=BASE/'data';data.mkdir(exist_ok=True)
-            with (data/'combat_launcher.log').open('w',encoding='utf-8') as log:
-                child=subprocess.Popen(['powershell.exe','-NoProfile','-ExecutionPolicy','Bypass','-File',str(BASE/'IniciarCombate.ps1'),'-Token',token],
-                    cwd=BASE,stdout=log,stderr=log,creationflags=subprocess.CREATE_NO_WINDOW,env=bot_env())
-                deadline=time.monotonic()+60
-                while time.monotonic()<deadline and not self.cancel_connect.is_set():
-                    try:
-                        state=json.loads((data/'combat_session.json').read_text('utf-8'))
-                        if state.get('token')==token:
-                            status=request(state['pipe_name'],'status')
-                            return ('connected',(state['pipe_name'],status))
-                    except (OSError,ValueError,RuntimeError):pass
-                    if child.poll() not in (None,0):
-                        raise RuntimeError('Abra o AION 2, entre no personagem e permita a conexão como administrador.')
-                    time.sleep(0.2)
-            if self.cancel_connect.is_set():return ('cancelled',None)
-            raise RuntimeError('A conexão não foi concluída. Confirme a permissão do Windows e tente novamente.')
+            connection = self.open_combat_connection(token)
+            return ('connected', connection) if connection else ('cancelled', None)
         self.job(connect)
+
+    def open_combat_connection(self, token):
+        data = BASE / 'data'
+        data.mkdir(exist_ok=True)
+        with (data / 'combat_launcher.log').open('w', encoding='utf-8') as log:
+            child = subprocess.Popen(
+                ['powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
+                 str(BASE / 'IniciarCombate.ps1'), '-Token', token],
+                cwd=BASE, stdout=log, stderr=log, creationflags=subprocess.CREATE_NO_WINDOW, env=bot_env(),
+            )
+            deadline = time.monotonic() + 60
+            while time.monotonic() < deadline and not self.cancel_connect.is_set():
+                status = None
+                try:
+                    state = json.loads((data / 'combat_session.json').read_text(encoding='utf-8'))
+                    if state.get('token') == token:
+                        status = request(state['pipe_name'], 'status')
+                except (OSError, ValueError, RuntimeError, KeyError):
+                    pass
+                if status is not None:
+                    return state['pipe_name'], status
+                if child.poll() not in (None, 0):
+                    raise RuntimeError('Abra o AION 2, entre no personagem e permita a conexão como administrador.')
+                time.sleep(.2)
+        if self.cancel_connect.is_set():
+            return None
+        raise RuntimeError('A conexão não foi concluída. Confirme a permissão do Windows e tente novamente.')
 
     def stop(self):
         self.want_running=False;self.pending_start=False;self.relog_task=None;self.player_lost_since=None
         if self.pipe is None:
-            self.cancel_connect.set();self.status.set('Conexão cancelada. Nenhum ataque foi iniciado.');return
+            self.cancel_connect.set();self.status.set('Conexão cancelada. Nenhuma rotina foi iniciada.');return
         self.pending_stop=True;self.status.set('Encerrando a rotina…')
 
     def update_icon(self, active):
@@ -727,15 +671,23 @@ class App:
     def apply_status(self,value):
         self.last_status=value
         if value.get('running') and value.get('player_maximum'):
-            self.relog_task=self.desired_task;self.player_lost_since=None
+            self.relog_task = {'combat': 'start', 'quests': 'start_quests'}.get(value.get('routine'))
+            self.player_lost_since = None
         if (value.get('requested_running') is False and value.get('state')=='stopped'
                 and not self.pending_start and not self.busy):
             self.want_running=False
+        # Parada normal ou erro de leitura com o jogo ainda conectado nao e queda:
+        # nao reentrar/religar sozinho nesses casos.
+        if value.get('state')=='stopped' or (value.get('state')=='error' and value.get('player_maximum')):
+            self.relog_task=None;self.player_lost_since=None
         self.status.set(value.get('message',''))
+        foreground = value.get('window_foreground') if value.get('connected') else None
+        self.game_focus.set('Em primeiro plano' if foreground is True else
+                            'Em segundo plano' if foreground is False else '—')
         self.badge.configure(text='Conectado ao jogo' if value.get('connected') else ('Validando conexão…' if value.get('state')=='initializing' else 'Desconectado'))
         self.macro.set('Ativo' if value.get('macro_active') is True else ('Desligado' if value.get('macro_active') is False else '—'))
         if 'player_health' in value:self.health.set(f"{value['player_health']:,} / {value['player_maximum']:,}".replace(',','.'))
-        self.target.set(value.get('target_label') or 'Nenhum alvo confirmado')
+        self.target.set(monster_display_label(value.get('target_label') or 'Nenhum alvo confirmado'))
         if value.get('detail'):
             try:
                 (BASE/'data').mkdir(exist_ok=True)
@@ -780,7 +732,7 @@ class App:
             elif kind=='relog_done':
                 self.relogging=False;self.player_lost_since=time.monotonic()+40   # carencia antes de tentar de novo
                 if self.relog_task:
-                    self.desired_task=self.relog_task;self.want_running=True
+                    self.requested_task=self.relog_task;self.want_running=True
                     self.start_button.configure(state='disabled');self.stop_button.configure(state='normal')
                     if self.pipe is not None and self.last_status.get('state')!='error':self.pending_start=True
                     elif not self.busy:self.connect()
@@ -797,6 +749,7 @@ class App:
             elif kind=='cancelled':
                 self.start_button.configure(state='normal');self.stop_button.configure(state='disabled')
             elif kind=='error':
+                self.game_focus.set('—')
                 self.update_icon(False)
                 self.want_running=False;self.pipe=None;self.last_status={};self.badge.configure(text='Desconectado');self.status.set(value)
                 self.start_button.configure(state='normal');self.stop_button.configure(state='disabled')
@@ -836,7 +789,7 @@ class App:
             if self.pending_stop:
                 self.pending_stop=False;self.job(lambda:('status',request(self.pipe,'stop')))
             elif self.pending_start and self.want_running:
-                task=self.desired_task
+                task=self.requested_task
                 self.pending_start=False;self.job(lambda:('status',request(self.pipe,task)))
             elif self.pending_scan_page is not None:
                 page = self.pending_scan_page

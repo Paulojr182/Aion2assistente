@@ -1,4 +1,12 @@
-data/
+# Ferramentas e arquivos grandes
+.tools/
+dist/
 __pycache__/
-*.py[cod]
-python/
+*.pyc
+# Dumps e capturas grandes / gerados
+data/code_dump_*.bin
+data/backup_pre_fix_*/
+native_analysis/
+*.log
+data/combat_session.json
+data/combat_last_status.json

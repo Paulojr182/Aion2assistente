@@ -1,0 +1,201 @@
+{
+  "pawn_nav_fields": [
+    {
+      "class": "AionCharacter",
+      "name": "CacheAionPathFindComponent",
+      "kind": "ObjectProperty",
+      "offset": 3360
+    },
+    {
+      "class": "AionCharacter",
+      "name": "CachedPathFollowingComponent",
+      "kind": "ObjectProperty",
+      "offset": 3368
+    },
+    {
+      "class": "AionCharacter",
+      "name": "MoveTrajectoryComponent",
+      "kind": "ObjectProperty",
+      "offset": 8304
+    },
+    {
+      "class": "AionCharacter",
+      "name": "LightWeightMovementComponent",
+      "kind": "ObjectProperty",
+      "offset": 8312
+    },
+    {
+      "class": "AionCharacter",
+      "name": "NavPathRenderComp",
+      "kind": "ObjectProperty",
+      "offset": 8856
+    },
+    {
+      "class": "AionCharacter",
+      "name": "CharMoveEffectComponent",
+      "kind": "ObjectProperty",
+      "offset": 8984
+    },
+    {
+      "class": "Character",
+      "name": "CharacterMovement",
+      "kind": "ObjectProperty",
+      "offset": 968
+    },
+    {
+      "class": "Character",
+      "name": "BasedMovement",
+      "kind": "StructProperty",
+      "offset": 984
+    },
+    {
+      "class": "Character",
+      "name": "ReplicatedBasedMovement",
+      "kind": "StructProperty",
+      "offset": 1064
+    },
+    {
+      "class": "Character",
+      "name": "ReplicatedMovementMode",
+      "kind": "ByteProperty",
+      "offset": 1224
+    },
+    {
+      "class": "Character",
+      "name": "bServerMoveIgnoreRootMotion",
+      "kind": "BoolProperty",
+      "offset": 1293
+    },
+    {
+      "class": "Character",
+      "name": "MovementModeChangedDelegate",
+      "kind": "MulticastInlineDelegateProperty",
+      "offset": 1360
+    },
+    {
+      "class": "Character",
+      "name": "OnCharacterMovementUpdated",
+      "kind": "MulticastInlineDelegateProperty",
+      "offset": 1376
+    },
+    {
+      "class": "Character",
+      "name": "RootMotionRepMoves",
+      "kind": "ArrayProperty",
+      "offset": 1584
+    },
+    {
+      "class": "Pawn",
+      "name": "bCanAffectNavigationGeneration",
+      "kind": "BoolProperty",
+      "offset": 832
+    },
+    {
+      "class": "Pawn",
+      "name": "AutoPossessPlayer",
+      "kind": "ByteProperty",
+      "offset": 840
+    },
+    {
+      "class": "Pawn",
+      "name": "AutoPossessAI",
+      "kind": "EnumProperty",
+      "offset": 841
+    },
+    {
+      "class": "Actor",
+      "name": "bReplicateMovement",
+      "kind": "BoolProperty",
+      "offset": 120
+    },
+    {
+      "class": "Actor",
+      "name": "bAutoDestroyWhenFinished",
+      "kind": "BoolProperty",
+      "offset": 122
+    },
+    {
+      "class": "Actor",
+      "name": "bEnableAutoLODGeneration",
+      "kind": "BoolProperty",
+      "offset": 123
+    },
+    {
+      "class": "Actor",
+      "name": "bActorIsBeingDestroyed",
+      "kind": "BoolProperty",
+      "offset": 125
+    },
+    {
+      "class": "Actor",
+      "name": "ReplicatedMovement",
+      "kind": "StructProperty",
+      "offset": 240
+    },
+    {
+      "class": "Actor",
+      "name": "AutoReceiveInput",
+      "kind": "ByteProperty",
+      "offset": 371
+    },
+    {
+      "class": "Actor",
+      "name": "OnDestroyed",
+      "kind": "MulticastSparseDelegateProperty",
+      "offset": 518
+    }
+  ],
+  "pawn_nav_funcs": [],
+  "ctrl_nav_fields": [
+    {
+      "class": "PlayerController",
+      "name": "bAutoManageActiveCameraTarget",
+      "kind": "BoolProperty",
+      "offset": 1032
+    },
+    {
+      "class": "Actor",
+      "name": "bReplicateMovement",
+      "kind": "BoolProperty",
+      "offset": 120
+    },
+    {
+      "class": "Actor",
+      "name": "bAutoDestroyWhenFinished",
+      "kind": "BoolProperty",
+      "offset": 122
+    },
+    {
+      "class": "Actor",
+      "name": "bEnableAutoLODGeneration",
+      "kind": "BoolProperty",
+      "offset": 123
+    },
+    {
+      "class": "Actor",
+      "name": "bActorIsBeingDestroyed",
+      "kind": "BoolProperty",
+      "offset": 125
+    },
+    {
+      "class": "Actor",
+      "name": "ReplicatedMovement",
+      "kind": "StructProperty",
+      "offset": 240
+    },
+    {
+      "class": "Actor",
+      "name": "AutoReceiveInput",
+      "kind": "ByteProperty",
+      "offset": 371
+    },
+    {
+      "class": "Actor",
+      "name": "OnDestroyed",
+      "kind": "MulticastSparseDelegateProperty",
+      "offset": 518
+    }
+  ],
+  "ctrl_nav_funcs": [],
+  "probe_success": true
+}

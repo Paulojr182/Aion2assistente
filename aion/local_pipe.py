@@ -77,9 +77,18 @@ class PipeAPI:
             return handle
         finally:self.k.LocalFree(descriptor)
 
-    def connect_client(self,name):
+    def connect_client(self,name, *, check=None):
         full=path(name,self.kind)
-        if not self.k.WaitNamedPipeW(full,5000):self.error()
+        if check is None:
+            if not self.k.WaitNamedPipeW(full,5000):self.error()
+        else:
+            deadline = time.monotonic() + 5
+            while True:
+                check()
+                if self.k.WaitNamedPipeW(full, 80):
+                    break
+                if C.get_last_error() != 121 or time.monotonic() >= deadline:
+                    self.error()
         handle=self.k.CreateFileW(full,0xC0000000,0,None,3,0,None)
         if handle==INVALID:self.error()
         mode=W.DWORD(3)
@@ -98,9 +107,11 @@ class PipeAPI:
             if time.monotonic()>=deadline:return False
             time.sleep(0.02)
 
-    def receive(self,handle,limit,timeout=10):
+    def receive(self,handle,limit,timeout=10,*,check=None):
         data=C.create_string_buffer(limit);count=W.DWORD();deadline=time.monotonic()+timeout
         while True:
+            if check is not None:
+                check()
             if self.k.ReadFile(handle,data,limit,C.byref(count),None):return data.raw[:count.value]
             error=C.get_last_error()
             if error not in (232,536):raise C.WinError(error)

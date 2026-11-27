@@ -15,7 +15,17 @@ from .target_code import recover_visibility
 from .native_flight import discover as discover_flight_functions
 from .action_bindings import observe_action_bindings,FLIGHT_ACTION_NAMES,AXIS_DIAGNOSTIC_NAMES
 
-ACTIVITY_READ_TASKS = frozenset(('inventory', 'bag_state', 'interactions', 'contextual', 'quests', 'gather_sources', 'gather_progress','flight_functions','flight_bindings','movement_axis_bindings'))
+ACTIVITY_READ_TASKS = frozenset(('inventory', 'bag_state', 'interactions', 'contextual', 'quests', 'gather_sources', 'gather_odyle', 'gather_progress','flight_functions','flight_bindings','movement_axis_bindings'))
+
+
+def observe_odyle_bounded(observer, owner, image, roots, *, task='gather_odyle'):
+    from .native_memory import ReadOnlyProcess
+
+    with ReadOnlyProcess(owner.pid, image, max_bytes=32 * 1024 * 1024) as scan:
+        if scan.session != owner.session:
+            raise RuntimeError('A sessao do jogo mudou. Feche o leitor e reconecte.')
+        data = observer.observe(scan, roots, task)
+        return data, scan.used
 
 
 class ActivityReadback:
@@ -77,10 +87,23 @@ class ActivityReadback:
         if task == 'quests':
             if self.quest_anchors is None:self.quest_anchors=recover_quest_code(process,self.base)
             return self.bounded(observe_quests(process,roots,self.base,self.quest_anchors), 'records', 128)
-        if task == 'gather_sources':
+        if task in ('gather_sources', 'gather_odyle'):
             if self.gather_source_profile is None:
                 self.gather_source_profile = recover_gather_source_profile(process,self.base)
-            return self.bounded(observe_gather_sources(process,roots,self.base,self.gather_source_profile), 'targets', 32)
+            if task == 'gather_odyle':
+                from .live_odyle_reader import observed_odyle, observed_resources, resource_name
+
+                report = observe_gather_sources(process, roots, self.base, self.gather_source_profile,
+                                                include_catalog=True)
+                nodes = observed_resources(report)
+                names = {resource_name(source['name'], source['profession'])
+                         for source in report.get('catalog_sources', ())}
+                names.update(node[0] for node in nodes)
+                return {'session': process.session, 'game_actions_executed': False,
+                        'points': observed_odyle(report)[:128],
+                        'resources': nodes, 'resource_names': sorted(names, key=str.casefold)[:512]}
+            report = observe_gather_sources(process, roots, self.base, self.gather_source_profile)
+            return self.bounded(report, 'targets', 32)
         if task == 'flight_functions':
             report=discover_flight_functions(process,roots,include_movement=True)
             functions=[]

@@ -126,7 +126,7 @@ def read_collection(read,header_address,*,max_nodes=1024,max_bytes=65536,known_k
             weak_index,serial=struct.unpack_from('<iI',raw,24)
             nodes.append(SceneNode(index,bucket,address,key,weak_index,serial,following))
             index=following
-    if len(seen)!=allocated-free:raise SceneReadError('Quantidade de nós alcançáveis diverge da contagem ativa.')
+    if len(seen)!=allocated-free:raise SceneChanged('Quantidade de nós alcançáveis diverge da contagem ativa.')
     result=Collection(header_address,tuple(nodes),journal,used,max_bytes,len(seen)-len(nodes))
     result.verify(read)
     return result

@@ -1,0 +1,77 @@
+{
+  "direction": [
+    1.0,
+    0.0,
+    0.0
+  ],
+  "duration_ms": 200,
+  "pulses_requested": 1,
+  "before": {
+    "session": "26728:134386264208502233:140000000",
+    "player_identity": [
+      269015,
+      60923
+    ],
+    "movement": {
+      "address": 6297944080,
+      "identity": [
+        269017,
+        60925
+      ],
+      "class": "AionCharMovementComponent",
+      "MovementMode": 1,
+      "CustomMovementMode": 0
+    },
+    "position": {
+      "position_observed": true,
+      "stage": "unattached_world_position_observed",
+      "position": [
+        103173.75041784416,
+        -99916.40119098157,
+        8395.348516801403
+      ],
+      "units": "engine_units",
+      "started_monotonic_ns": 26195703000000,
+      "finished_monotonic_ns": 26195703000000,
+      "world": {
+        "address": 2953453792,
+        "index": 119607,
+        "serial": 16676
+      },
+      "root_component_class": "CapsuleComponent"
+    }
+  },
+  "replies": [],
+  "samples": [],
+  "approved_in_game": false,
+  "validation": {
+    "probe_result": 0,
+    "game_thread_roundtrip_verified": true,
+    "observed_pid": 26728,
+    "observed_tid": 14760,
+    "birth_matches": true,
+    "image_base_matches": true,
+    "image_size_matches": true,
+    "game_functions_called": false,
+    "keyboard_or_mouse_events_sent": false,
+    "requests_foreground": false,
+    "background_commands_implemented": false,
+    "cleanup": {
+      "hook_removed": true,
+      "host_module_released": true,
+      "view_unmapped": true,
+      "mapping_handle_closed": true,
+      "descriptor_freed": true
+    },
+    "game_window_was_foreground": false,
+    "game_window_is_foreground": false,
+    "foreground_window_unchanged": true,
+    "movement_callbacks": 0,
+    "movement_validated": true,
+    "movement_pulse_completed": false,
+    "movement_duration_ms": 200,
+    "native_module_resident_until_game_exit": false,
+    "movement_dimension": "planar"
+  },
+  "ok": true
+}

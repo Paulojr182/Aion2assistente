@@ -2,7 +2,7 @@
 import argparse,json,os,re,time
 from pathlib import Path
 from aion.local_pipe import PipeAPI
-from aion.combat_protocol import SCAN_TASKS, parse_request
+from aion.combat_protocol import SCAN_TASKS, SHUGO_TASKS, parse_request
 from aion.macro_reader import MacroReader
 from aion.macro_transport import MacroTransport
 from aion.macro_service import MacroService
@@ -22,12 +22,17 @@ def main():
         progress('Conferindo os comandos disponíveis…')
         transport=MacroTransport(reader);transport.validate(use_hook=False)
         return transport
-    serve(base,args.pid,args.window,args.token,factory)
+    from ctypes import windll
+    from ctypes.wintypes import HWND
+
+    foreground = windll.user32.GetForegroundWindow
+    foreground.restype = HWND
+    serve(base,args.pid,args.window,args.token,factory, foreground=lambda: foreground() == args.window)
 
 
-def serve(base,pid,window,token,factory):
+def serve(base,pid,window,token,factory, *, foreground=lambda: True):
     base=Path(base)
-    service=MacroService(factory)
+    service=MacroService(factory, foreground=foreground)
     api=PipeAPI(kind='combat');name='AionRebuildCombat-'+token
     channel=api.server(name)
     data_dir=base/'data';data_dir.mkdir(exist_ok=True)
@@ -50,14 +55,29 @@ def serve(base,pid,window,token,factory):
                 if task=='start':service.start('combat')
                 elif task=='start_gather':service.start('gathering')
                 elif task=='start_quests':service.start('quests')
+                elif task=='defend':service.start_defense(request['attacker'], request.get('target'),
+                                                          visual=request.get('visual', False))
+                elif task=='watch_defense':service.watch_defense()
                 elif task=='stop':service.stop()
                 elif task in SCAN_TASKS:
                     response={'id':request['id'],'ok':True,'data':service.poll_scan(SCAN_TASKS[task])}
+                elif task=='shugo_status':
+                    response={'id':request['id'],'ok':True,'data':service.shugo_status()}
+                elif task=='shugo_enter':
+                    response={'id':request['id'],'ok':True,'data':service.shugo_enter()}
+                elif task=='shugo_exit':
+                    response={'id':request['id'],'ok':True,'data':service.shugo_exit()}
+                elif task=='shugo_start_combat':
+                    response={'id':request['id'],'ok':True,'data':service.shugo_start_combat()}
+                elif task=='shugo_finish':
+                    response={'id':request['id'],'ok':True,'data':service.shugo_finish()}
+                elif task in ('shugo_select_cards', 'shugo_redeem'):
+                    response={'id':request['id'],'ok':True,'data':service.shugo_select_cards(redeem=task=='shugo_redeem')}
                 elif task=='shutdown':
                     service.stop()
                     if not service.shutdown():raise RuntimeError('O encerramento ainda não foi confirmado.')
                     stopping=True
-                if task not in SCAN_TASKS:
+                if task not in SCAN_TASKS and task not in SHUGO_TASKS:
                     response={'id':request['id'],'ok':True,'data':service.get_status()}
             except (OSError,ValueError,RuntimeError) as exc:
                 response={'id':request['id'] if request else None,'ok':False,'error':str(exc)}

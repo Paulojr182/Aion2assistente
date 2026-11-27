@@ -175,10 +175,39 @@ def quest_title_key(preview, scale):
 
 def same_quest_title(first, second):
     try:
-        a, b = int(first, 16), int(second, 16)
-    except (TypeError, ValueError):
+        a, b = int(first.split(':', 1)[0], 16), int(second.split(':', 1)[0], 16)
+    except (AttributeError, TypeError, ValueError):
         return False
     return a > 0 and b > 0 and (a ^ b).bit_count() <= (a | b).bit_count() * 0.25
+
+
+def quest_row_key(image, point, scale):
+    from PIL import Image, ImageChops
+
+    title = quest_title_key(quest_title_preview(image, point, scale), scale)
+    x, y = point
+    box = tuple(round(value) for value in
+                (x - 17 * scale, y + 51 * scale, x + 143 * scale, y + 62 * scale))
+    if box[3] > image.height:
+        return title
+    r, g, b = image.crop(box).convert('RGB').resize((160, 11), Image.Resampling.BILINEAR).split()
+    ink = ImageChops.darker(ImageChops.darker(r, g), b).point(
+        [ord('1') if value >= 150 else ord('0') for value in range(256)]).tobytes()
+    objective = int(ink, 2)
+    return f'{title}:{objective:x}' if objective.bit_count() >= 35 else title
+
+
+def resolve_quest_slot(expected, visible, preferred):
+    matches = [slot for slot, key in visible.items() if same_quest_title(expected, key)]
+    if len(matches) <= 1:
+        return (matches[0] if matches else None), matches
+    objective = expected.partition(':')[2]
+    if objective:
+        detailed = [slot for slot in matches
+                    if same_quest_title(objective, visible[slot].partition(':')[2])]
+        if len(detailed) == 1:
+            return detailed[0], matches
+    return (preferred if preferred in matches else None), matches
 
 
 def quest_reward_pending(image, point, scale):
@@ -235,7 +264,6 @@ def quest_at_objective(image, point, scale):
 def read_quest_tracker(hwnd):
     image, _ = capture_quest_tracker(hwnd)
     rows = find_quest_rows(image)
-    titles = {slot: quest_title_key(quest_title_preview(image, *match), match[1])
-              for slot, match in rows.items()}
+    titles = {slot: quest_row_key(image, *match) for slot, match in rows.items()}
     rewards = {slot for slot, match in rows.items() if quest_reward_pending(image, *match)}
     return titles, rewards

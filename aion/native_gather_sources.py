@@ -4,7 +4,8 @@ import math
 from pathlib import Path
 import struct
 from dataclasses import dataclass
-from .native_player import ObjectRegistry, observe_player
+from .native_player import ObjectRegistry, PlayerObservationError, observe_player
+from .name_pool import NamePoolError
 from .native_npc_schema import find_npc_declarations
 from .reflection_fields import ReflectionSchema, ReflectionError
 from .native_scene import observe_scene
@@ -101,7 +102,7 @@ def read_gather_mastery(schema, session):
     return {'stage': 'mastery_observed', 'level': level}
 
 
-def observe_gather_sources(process, roots, base, profile=None):
+def observe_gather_sources(process, roots, base, profile=None, *, include_catalog=False):
     base = Path(base)
     if profile is None:profile = recover_gather_source_profile(process, base)
     if profile.session != process.session:
@@ -259,6 +260,17 @@ def observe_gather_sources(process, roots, base, profile=None):
                             'mastery_requirement_met': gather_mastery_requirement(source, mastery),
                             'interaction_range_engine_units': struct.unpack_from('<I', definition, 92)[0],
                             'distance_engine_units': distance, 'position': target_position})
+    map_scope = None
+    world = position.get('world')
+    if world:
+        try:
+            outer = struct.unpack('<Q', schema.read(world['address'] + 32, 8))[0]
+            if outer and registry.object(outer)['class_name'] == 'Package':
+                package, number = schema.name(schema.read(outer + 24, 8))
+                if number == 0 and package.startswith('/Game/'):
+                    map_scope = package
+        except (OSError, NamePoolError, ReflectionError, PlayerObservationError):
+            pass
     schema.verify()
     registry.verify()
     verify_code_anchors(lambda rva,size:process.read(process.base+rva,size), checked_code)
@@ -270,5 +282,6 @@ def observe_gather_sources(process, roots, base, profile=None):
             'player_identity': (pawn['index'], pawn['serial']),
             'character_session_identity': (session_obj['index'], session_obj['serial']),
             'stage': 'native_gather_definitions_and_targets_observed', 'mastery': mastery,
-            'player_position': position, 'targets': targets, 'catalog_count': len(sources),
-            'declaration_indices': {k: v[0] for k, v in declarations.items()}}
+            'player_position': position, 'map_scope': map_scope, 'targets': targets, 'catalog_count': len(sources),
+            'declaration_indices': {k: v[0] for k, v in declarations.items()},
+            **({'catalog_sources': list(sources.values())} if include_catalog else {})}

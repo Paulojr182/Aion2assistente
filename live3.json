@@ -1,0 +1,296 @@
+{
+  "axis": "Move_Forward",
+  "value": 1.0,
+  "duration_ms": 1000,
+  "execute_requested": true,
+  "before": {
+    "session": "26728:134386264208502233:140000000",
+    "player_identity": [
+      269015,
+      60923
+    ],
+    "movement": {
+      "address": 6297944080,
+      "identity": [
+        269017,
+        60925
+      ],
+      "class": "AionCharMovementComponent",
+      "MovementMode": 1,
+      "CustomMovementMode": 0
+    },
+    "position": {
+      "position_observed": true,
+      "stage": "unattached_world_position_observed",
+      "position": [
+        103725.4398371177,
+        -100961.43070796561,
+        8631.87115064672
+      ],
+      "units": "engine_units",
+      "started_monotonic_ns": 25588531000000,
+      "finished_monotonic_ns": 25588531000000,
+      "world": {
+        "address": 2953453792,
+        "index": 119607,
+        "serial": 16676
+      },
+      "root_component_class": "CapsuleComponent"
+    }
+  },
+  "deliveries": [
+    {
+      "result": 0,
+      "dispatched": true
+    },
+    {
+      "result": 0,
+      "dispatched": true
+    },
+    {
+      "result": 0,
+      "dispatched": true
+    },
+    {
+      "result": 0,
+      "dispatched": true
+    },
+    {
+      "result": 0,
+      "dispatched": true
+    },
+    {
+      "result": 0,
+      "dispatched": true
+    },
+    {
+      "result": 0,
+      "dispatched": true
+    },
+    {
+      "result": 0,
+      "dispatched": true
+    },
+    {
+      "result": 0,
+      "dispatched": true
+    },
+    {
+      "result": 0,
+      "dispatched": true
+    },
+    {
+      "result": 0,
+      "dispatched": true
+    },
+    {
+      "result": 0,
+      "dispatched": true
+    },
+    {
+      "result": 0,
+      "dispatched": true
+    },
+    {
+      "result": 0,
+      "dispatched": true
+    },
+    {
+      "result": 0,
+      "dispatched": true
+    },
+    {
+      "result": 0,
+      "dispatched": true
+    },
+    {
+      "result": 0,
+      "dispatched": true
+    },
+    {
+      "result": 0,
+      "dispatched": true
+    },
+    {
+      "result": 0,
+      "dispatched": true
+    },
+    {
+      "result": 0,
+      "dispatched": true
+    },
+    {
+      "result": 0,
+      "dispatched": true
+    }
+  ],
+  "stop_deliveries": [
+    {
+      "result": 0,
+      "dispatched": true
+    },
+    {
+      "result": 0,
+      "dispatched": true,
+      "phase": "canceled"
+    }
+  ],
+  "approved_in_game": false,
+  "validation": {
+    "probe_result": 0,
+    "game_thread_roundtrip_verified": true,
+    "observed_pid": 26728,
+    "observed_tid": 14760,
+    "birth_matches": true,
+    "image_base_matches": true,
+    "image_size_matches": true,
+    "game_functions_called": false,
+    "keyboard_or_mouse_events_sent": false,
+    "requests_foreground": false,
+    "background_commands_implemented": false,
+    "cleanup": {
+      "hook_removed": true,
+      "host_module_released": true,
+      "view_unmapped": true,
+      "mapping_handle_closed": true,
+      "descriptor_freed": true
+    },
+    "game_window_was_foreground": false,
+    "game_window_is_foreground": false,
+    "foreground_window_unchanged": true,
+    "axis_binding_validated": true,
+    "axis_value": 0.0,
+    "axis_callback_calls": 0,
+    "axis_stop_phase": false,
+    "axis_dispatched": false,
+    "failure_stage": 0
+  },
+  "axis_state_before": {
+    "count": 4,
+    "free": 4,
+    "entries": [
+      {
+        "index": 0,
+        "key": 255,
+        "value": 1.401298464324817e-45,
+        "next": -1
+      },
+      {
+        "index": 1,
+        "key": 0,
+        "value": 2.802596928649634e-45,
+        "next": -1
+      },
+      {
+        "index": 2,
+        "key": 1,
+        "value": 4.203895392974451e-45,
+        "next": -1
+      },
+      {
+        "index": 3,
+        "key": 2,
+        "value": NaN,
+        "next": -1
+      }
+    ]
+  },
+  "axis_state_during": [
+    {
+      "count": 4,
+      "free": 3,
+      "entries": [
+        {
+          "index": 0,
+          "key": 1,
+          "value": 1.0,
+          "next": -1
+        },
+        {
+          "index": 1,
+          "key": 255,
+          "value": 2.802596928649634e-45,
+          "next": -1
+        },
+        {
+          "index": 2,
+          "key": 1,
+          "value": 4.203895392974451e-45,
+          "next": -1
+        },
+        {
+          "index": 3,
+          "key": 2,
+          "value": NaN,
+          "next": -1
+        }
+      ]
+    },
+    {
+      "count": 4,
+      "free": 3,
+      "entries": [
+        {
+          "index": 0,
+          "key": 1,
+          "value": 1.0,
+          "next": -1
+        },
+        {
+          "index": 1,
+          "key": 255,
+          "value": 2.802596928649634e-45,
+          "next": -1
+        },
+        {
+          "index": 2,
+          "key": 1,
+          "value": 4.203895392974451e-45,
+          "next": -1
+        },
+        {
+          "index": 3,
+          "key": 2,
+          "value": NaN,
+          "next": -1
+        }
+      ]
+    }
+  ],
+  "stop_sent": true,
+  "axis_state_after_stop": {
+    "count": 4,
+    "free": 4,
+    "entries": [
+      {
+        "index": 0,
+        "key": 255,
+        "value": 1.401298464324817e-45,
+        "next": -1
+      },
+      {
+        "index": 1,
+        "key": 0,
+        "value": 2.802596928649634e-45,
+        "next": -1
+      },
+      {
+        "index": 2,
+        "key": 1,
+        "value": 4.203895392974451e-45,
+        "next": -1
+      },
+      {
+        "index": 3,
+        "key": 2,
+        "value": NaN,
+        "next": -1
+      }
+    ]
+  },
+  "horizontal_displacement": 0.0,
+  "vertical_displacement": 0.0,
+  "final_speed_engine_units_per_second": 0.0,
+  "stop_verified": true,
+  "ok": false
+}

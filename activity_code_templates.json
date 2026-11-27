@@ -1,7 +1,7 @@
 [
  {
   "name": "steam_host.retail_quest_profile:0x8daa93f",
-  "old_rva": 148480767,
+  "old_rva": 148918927,
   "expected": "488bf24803f1488d7608490f44f74885f60f84d6feffff488b06488b76084885f67404f0ff46084885c00f84c0feffff0fb65808e991020000",
   "operands": [
    [
@@ -21,14 +21,14 @@
  },
  {
   "name": "steam_host.retail_quest_profile:0x8daade0",
-  "old_rva": 148481952,
+  "old_rva": 148920112,
   "expected": "48895c24088b413833db4c8bd1458bd83b416474444c8b41704c8d49688b4978ffc94923cb4d85c04d0f45c8418b048983f8ff74244d8b42300f1f80000000004863c848c1e10546391c014a8d040174188b401883f8ff75e748891a48895a08488bc2488b5c2408c34c03c14d8d40084c0f44c34d85c074e0498b00488902498b4008488942084885c074d4f0ff4008488b5c2408488bc2c3",
   "operands": [],
   "radius": 1048576
  },
  {
   "name": "steam_host.retail_quest_profile:0x8db0529",
-  "old_rva": 148504297,
+  "old_rva": 148942457,
   "expected": "488b4588807808030f8480000000488b48404885c974774863502885d2787d3b51107d78488bc248c1e004480341084c8b6008488b104d85e4740bf041ff4424084c8b7424384533db",
   "operands": [
    [
@@ -40,21 +40,21 @@
  },
  {
   "name": "steam_host.retail_quest_profile:0x8db05d0",
-  "old_rva": 148504464,
+  "old_rva": 148942624,
   "expected": "8b4228458bc34c895c246048c74424680000000044899d2801000085c0",
   "operands": [],
   "radius": 1048576
  },
  {
   "name": "steam_host.retail_quest_profile:0x8db0652",
-  "old_rva": 148504594,
+  "old_rva": 148942754,
   "expected": "488b42204889542440498b5c02084d8b2c024c8d7308",
   "operands": [],
   "radius": 1048576
  },
  {
   "name": "steam_host.retail_quest_profile:0x8db06b0",
-  "old_rva": 148504688,
+  "old_rva": 148942848,
   "expected": "488b45884889542440443b40387d0a488b4030428b3c88eb08418bfb4889542440498b4500498bcdff50103bc70f868d020000",
   "operands": [
    [
@@ -66,7 +66,7 @@
  },
  {
   "name": "steam_host.retail_gather_profile:0x93b428d",
-  "old_rva": 154787997,
+  "old_rva": 155280301,
   "expected": "b1014c89bc24b0000000e8c4a64aff488b4e384c8bd88bd90fb7f1c1eb108b90c80000003b90f400000074794c8d90f80000008bd64d8b4a08448d04de41c1e010488bc148c1e8204403c34403c0c1ea04418b83080100004403c2ffc84403c64c23c04d85c94d0f45d1438b0482413bc674324d8b83c0000000660f1f8400000000004898488d1480488d1495000000004a390c020f84e3010000428b44020c413bc675de",
   "operands": [
    [
@@ -96,7 +96,7 @@
  },
  {
   "name": "steam_host.retail_gather_profile:0x9e7eb5a",
-  "old_rva": 166101818,
+  "old_rva": 166625642,
   "expected": "488b9fd800000048896c2468e8d5bae3fe488b4b208b91d8140000488bc8e833bd89ff",
   "operands": [
    [
@@ -112,28 +112,28 @@
  },
  {
   "name": "steam_host.retail_gather_profile:0x9e7edb2",
-  "old_rva": 166102418,
+  "old_rva": 166626242,
   "expected": "488b0f486347084c8d04c1493bc8741e488b01483990200200007509f6802d0300000174604883c108493bc875e2",
   "operands": [],
   "radius": 1048576
  },
  {
   "name": "steam_host.retail_gather_profile:0x9e7ee37",
-  "old_rva": 166102551,
+  "old_rva": 166626375,
   "expected": "4885c974a4488bc84885c0749c488b41284883c128ff5040488bf783f801758c",
   "operands": [],
   "radius": 1048576
  },
  {
   "name": "steam_host.retail_gather_profile:0x9e7f194",
-  "old_rva": 166103412,
+  "old_rva": 166627236,
   "expected": "4c39a0300400007441498d8ee003000041899ec80300004589a6cc0300004589bed00300004d89a6d4030000664589a6dc0300004588a6de030000",
   "operands": [],
   "radius": 1048576
  },
  {
   "name": "steam_host.retail_gather_profile:0x9e7f1de",
-  "old_rva": 166103486,
+  "old_rva": 166627310,
   "expected": "400fb6cee879f79dfe4c8bd08b48783b88a400000074408b90b80000004c8d88a80000004d8b4108ffca4823d34d85c04d0f45c8418b0491413bc7741a498b5270904863c848c1e104391c1174158b441108413bc775eb",
   "operands": [
    [
@@ -152,7 +152,7 @@
  },
  {
   "name": "steam_host.retail_gather_profile:0x9e7f91c",
-  "old_rva": 166105340,
+  "old_rva": 166629164,
   "expected": "488b7c2478488bce488b6c2470c686dd030000014584f60f84d1000000488b96f8040000e9cc000000",
   "operands": [
    [
@@ -688,14 +688,14 @@
  },
  {
   "name": "steam_host.retail_environment_profile:0x8afe2f0",
-  "old_rva": 145711904,
+  "old_rva": 146151008,
   "expected": "48895c24088b819000000033db4c8bd93b81bc00000074514c8d91c0000000418bc08b89d00000004d8b4a08ffc94823c84d85c94d0f45d1418b048a83f8ff74284d8b8b880000000f1f8400000000004863c848c1e105463904094a8d040974188b401883f8ff75e748891a48895a08488bc2488b5c2408c34d8bc14c03c14d8d40084c0f44c34d85c074dd498b00488902498b4008488942084885c074d1f0ff4008488b5c2408488bc2c3",
   "operands": [],
   "radius": 1048576
  },
  {
   "name": "steam_host.retail_environment_profile:0x8b025b0",
-  "old_rva": 145729376,
+  "old_rva": 146168208,
   "expected": "48895c24084889742410574883ec30448bc2488d542420e824bdffff488b7424204885f67444488b4e18488d5944488d79184885c9742e8b072b030fb656083bd07411",
   "operands": [
    [

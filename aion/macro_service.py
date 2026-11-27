@@ -8,6 +8,12 @@ from .native_player import RegistryChanged
 from .name_pool import NamePoolChanged
 from pathlib import Path
 import json
+import re
+import unicodedata
+from difflib import SequenceMatcher
+
+
+DEFAULT_COMBO = ((1, 1.0), (2, 1.0), (3, 1.0))
 
 
 def parse_combo(text):
@@ -58,7 +64,9 @@ def _parse_options():
                 stamina = 0.70
             return {'center': center, 'radius': radius, 'flight_min_stamina': stamina, 'combo': combo,
                     'combat_names': combat_names, 'gather_names': gather_names, 'waypoints': waypoints,
+                    'waypoint_map': opts.get('gather_waypoint_map') or None,
                     'ground_only': bool(opts.get('gather_ground_only')),
+                    'visual_map': bool(opts.get('gather_visual_map')),
                     'quest_slots': sorted(int(slot) for slot in opts.get('quest_titles', {})
                                           if slot in ('1', '2', '3', '4', '5'))
                                    if isinstance(opts.get('quest_titles'), dict)
@@ -73,21 +81,38 @@ def _parse_options():
 
 
 class MacroService:
-    def __init__(self,factory,*,interval=0.12):
+    def __init__(self,factory,*,interval=0.12,foreground=lambda: True):
         self.factory=factory;self.interval=interval
+        self.foreground = foreground
         self.desired=threading.Event();self.closing=threading.Event()
         self.lock=threading.Lock();self.thread=None;self.mode='combat';self.request_generation=0
         self.backend=None
+        self._shugo_entry_deadline = 0.0
+        self._shugo_combat_until = 0.0
         self.scan_lock = threading.Lock()
         self.scans = {}
-        self.status={'connected':False,'running':False,'routine':'combat','state':'initializing','message':'Validando a conexão com o jogo…'}
+        self.defense_attacker = ''
+        self.defense_expected_target = None
+        self.defense_visual = False
+        self.defense_identity = None
+        self.defense_deadline = 0.0
+        self.defense_missing_since = None
+        self.defense_select_attempts = 0
+        self.defense_next_select = 0.0
+        self.defense_watch_until = 0.0
+        self.defense_sample = None
+        self.status={'connected':False,'running':False,'routine':'combat','state':'initializing',
+                     'defense_supported':True,'defense_watch_supported':7,
+                     'message':'Validando a conexão com o jogo…'}
 
     def update(self,**values):
         with self.lock:self.status.update(values)
 
     def get_status(self):
         with self.lock:
-            return {**self.status,'requested_running':self.desired.is_set(),'requested_routine':self.mode}
+            status = {**self.status, 'requested_running': self.desired.is_set(), 'requested_routine': self.mode}
+        status['window_foreground'] = bool(self.foreground()) if status.get('connected') else None
+        return status
 
     def read_quest_marker(self, backend, snapshot):
         target = snapshot.target
@@ -213,9 +238,106 @@ class MacroService:
                     state='gathering' if running else ('stopping' if self._farm_alive() else 'stopped'),
                     message=message, player_position=position, macro_active=False, farm_stats=dict(stats))
 
+    def shugo_status(self):
+        backend = self.backend
+        if backend is None:
+            return {'stage': 'disconnected', 'visible': ()}
+        include_arena = time.monotonic() < getattr(self, '_shugo_entry_deadline', 0)
+        try:
+            state = backend.reader.shugo_state(include_arena=include_arena)
+        except Exception:
+            with self.lock:
+                if self.mode == 'shugo':
+                    self.desired.clear()
+            raise
+        with self.lock:
+            if self.mode == 'shugo' and self.desired.is_set():
+                now = time.monotonic()
+                if (now < self._shugo_entry_deadline and now < self._shugo_combat_until
+                        and state.get('arena_panel') == 'active' and state.get('stage') == 'closed'):
+                    self._shugo_combat_until = now + 3
+                else:
+                    self.desired.clear()
+            state['combat_running'] = self.mode == 'shugo' and (
+                self.desired.is_set() or self.status.get('running', False))
+        return state
+
+    def shugo_start_combat(self):
+        state = self.shugo_status()
+        if state.get('stage') != 'closed' or state.get('arena_panel') != 'active':
+            return {'combat_started': False}
+        with self.lock:
+            if (time.monotonic() >= getattr(self, '_shugo_entry_deadline', 0)
+                    or self.desired.is_set() or self.status.get('running')
+                    or self.status.get('state') == 'error'):
+                return {'combat_started': False}
+            self.mode = 'shugo'
+            self.request_generation += 1
+            self._shugo_combat_until = time.monotonic() + 3
+            self.desired.set()
+        return {'combat_started': True}
+
+    def shugo_enter(self):
+        from .shugo_schedule import enter_merchants_event
+        from .shugo_state import foreground_card_click
+
+        backend = self.backend
+        if backend is None or self.desired.is_set() or self.get_status().get('running'):
+            raise RuntimeError('Conecte ao jogo e pause a rotina antes de entrar no Shugo.')
+        reader = backend.reader
+        confirmed = enter_merchants_event(
+            reader.shugo_state, lambda x, y: foreground_card_click(reader.window, x, y),
+            lambda: backend.collect(backend.snapshot()),
+        )
+        if confirmed:
+            self._shugo_entry_deadline = time.monotonic() + 900
+        return {'entry_confirmation_sent': confirmed}
+
+    def shugo_select_cards(self, *, redeem=False):
+        from .shugo_result import open_merchants_rewards
+        from .shugo_state import confirm_reward_selection, foreground_card_click, select_reward_cards
+
+        backend = self.backend
+        if backend is None or self.desired.is_set() or self.get_status().get('running'):
+            raise RuntimeError('Conecte ao jogo e pause a rotina antes de selecionar as cartas.')
+        reader = backend.reader
+        if redeem and reader.shugo_state()['stage'] == 'event_result':
+            open_merchants_rewards(reader.shugo_state, lambda: backend.collect(backend.snapshot()))
+        cards = select_reward_cards(reader.shugo_state, lambda x, y: foreground_card_click(reader.window, x, y))
+        confirmed = False
+        if redeem:
+            confirmed = confirm_reward_selection(reader.shugo_state, lambda: backend.collect(backend.snapshot()))
+        return {'selected_cards': cards, 'reward_confirmation_closed': confirmed}
+
+    def shugo_exit(self):
+        from .shugo_state import confirm_shugo_exit
+
+        backend = self.backend
+        if backend is None or self.desired.is_set() or self.get_status().get('running'):
+            raise RuntimeError('Conecte ao jogo e pause a rotina antes de sair do Shugo.')
+        return {'exit_confirmation_closed': confirm_shugo_exit(
+            backend.reader.shugo_state, lambda: backend.collect(backend.snapshot()),
+        )}
+
+    def shugo_finish(self):
+        from .shugo_state import await_shugo_exit
+
+        backend = self.backend
+        if backend is None or self.desired.is_set() or self.get_status().get('running'):
+            raise RuntimeError('Conecte ao jogo e pause a rotina antes de finalizar o Shugo.')
+        state = backend.reader.shugo_state()
+        if state['stage'] != 'event_result' or not state.get('merchants_result'):
+            raise RuntimeError('Abra o resultado dos Comerciantes Shugo para finalizar o evento.')
+        result = self.shugo_select_cards(redeem=True)
+        result['exit_confirmation_closed'] = await_shugo_exit(
+            backend.reader.shugo_state, lambda: backend.collect(backend.snapshot()),
+        )
+        return result
+
     def _farm_start(self, backend, generation):
         from .route_nav import RouteNavigator
         from .gather_routine import GatherRoutine
+        from .gather_nodes import GatherNodes
         opts = _parse_options()
         def log(msg):
             self._farm_message = msg
@@ -227,7 +349,12 @@ class MacroService:
             try:
                 ground_only = bool(opts.get('ground_only'))
                 nav = RouteNavigator(backend, backend.reader, log=log, flight=not ground_only)
+                calibration = Path(__file__).resolve().parent.parent / 'data' / 'gather_map.json'
+                if opts.get('visual_map'):
+                    from .visual_map_navigation import VisualMapNavigation
+                    nav.visual_map = VisualMapNavigation.load(calibration, backend.reader.window)
                 routine = GatherRoutine(nav, backend, backend.reader, log=log, stop=stop)
+                routine.node_store = GatherNodes(Path(__file__).resolve().parent.parent / 'data' / 'gather_nodes.sqlite3')
                 routine.min_stamina = opts.get('flight_min_stamina', 0.70)
                 routine.names = set(opts['gather_names']) if opts['gather_names'] and not opts['gather_exclude'] else None
                 def refresh_names():
@@ -235,6 +362,7 @@ class MacroService:
                     return set(o['gather_names']) if o['gather_names'] and not o['gather_exclude'] else None
                 routine.refresh_names = refresh_names
                 routine.waypoints = list(opts.get('waypoints') or [])
+                routine.waypoint_map = opts.get('waypoint_map')
                 routine.ground_only = ground_only
                 self._farm_routine = routine
                 # So termina quando o usuario parar: qualquer encerramento interno recomeca o ciclo.
@@ -279,6 +407,184 @@ class MacroService:
             self.mode=mode;self.request_generation+=1
             self.desired.set()
 
+    def watch_defense(self):
+        with self.lock:
+            now = time.monotonic()
+            if now >= self.defense_watch_until:
+                self.defense_sample = None
+                self.status['defense_candidate'] = None
+                self.status['defense_health'] = None
+            self.defense_watch_until = now + 3
+
+    def observe_defense_damage(self, snapshot, movement_mode):
+        with self.lock:
+            target = snapshot.target
+            current = (snapshot.scope, snapshot.player_maximum, snapshot.player_health, movement_mode)
+            previous = self.defense_sample
+            self.defense_sample = current
+            self.status['defense_health'] = (snapshot.player_health, snapshot.player_maximum,
+                                              snapshot.captured_at) if snapshot.player_maximum > 0 else None
+            if (previous is not None and previous[:2] == current[:2]
+                    and ((previous[3] in (1, 2) and movement_mode in (1, 2))
+                         or previous[3] == movement_mode == 5)
+                    and 0 < snapshot.player_health < previous[2]
+                    and target is not None and target.eligible and target.health > 0 and target.maximum > 0):
+                self.status['defense_candidate'] = {
+                    'attacker': target.label,
+                    'target': list(target.identity),
+                    'observed_at': snapshot.captured_at,
+                }
+
+    def start_defense(self, attacker, target=None, *, visual=False):
+        from .combat_protocol import valid_attacker, valid_target
+
+        if not valid_attacker(attacker) or (target is not None and not valid_target(target)):
+            raise ValueError('Agressor inválido para autodefesa.')
+        with self.lock:
+            if not self.status['connected'] or self.status['state'] == 'error':
+                raise RuntimeError('Conecte o Ataque automático antes de iniciar a defesa.')
+            if self.desired.is_set() or self.status['running']:
+                raise RuntimeError('Já há uma rotina de combate em andamento.')
+            self.mode = 'defense'
+            self.request_generation += 1
+            self.defense_attacker = attacker
+            self.defense_expected_target = tuple(target) if target is not None else None
+            self.defense_visual = visual
+            self.defense_identity = None
+            self.defense_deadline = time.monotonic() + 90
+            self.defense_missing_since = None
+            self.defense_select_attempts = 0
+            self.defense_next_select = 0.0
+            self.defense_sample = None
+            self.status.update(defense_result='pending', defense_candidate=None, defense_selection_error=None,
+                               message=f'Confirmando o agressor {attacker}.')
+            self.desired.set()
+
+    def _defense_step(self, backend, loop, snapshot, generation, active, movement_mode=None):
+        from .macro_loop import TargetChanged
+
+        now = time.monotonic()
+        target = snapshot.target
+
+        def normalized_label(value):
+            value = re.sub(r'\s+(?:\(\s*nv\.?|nível|nivel|nv\.?)\s*\d+\)?\s*$', '', value.casefold())
+            return ''.join(c for c in unicodedata.normalize('NFKD', value) if not unicodedata.combining(c)).strip()
+
+        with self.lock:
+            if self.request_generation != generation or self.mode != 'defense':
+                return
+            if not active and self.status.get('defense_result') != 'pending':
+                return
+            attacker = self.defense_attacker
+            expected_target = self.defense_expected_target
+            visual = self.defense_visual
+            locked = self.defense_identity
+            deadline = self.defense_deadline
+            missing_since = self.defense_missing_since
+            attempts = self.defense_select_attempts
+            next_select = self.defense_next_select
+
+        valid_selection = target is not None and target.eligible and 0 < target.health <= target.maximum
+        target_label = target.label if target is not None else ''
+
+        def matches_label():
+            expected, observed = normalized_label(target_label), normalized_label(attacker)
+            if expected == observed:
+                return True
+            if not visual:
+                return False
+            expected = ''.join(char for char in expected if char.isalpha())
+            observed = ''.join(char for char in observed if char.isalpha())
+            return (min(len(expected), len(observed)) >= 10 and expected[:4] == observed[:4]
+                    and expected[-3:] == observed[-3:]
+                    and SequenceMatcher(None, expected, observed, autojunk=False).ratio() >= .60)
+
+        same_target = (target is not None and target.eligible and target.maximum > 0
+                       and (locked == (snapshot.scope, target.identity) if locked is not None
+                            else target.identity == expected_target if expected_target is not None
+                            else matches_label()))
+        result = None
+        if not active or not self.foreground():
+            result = 'stopped'
+        elif snapshot.player_maximum <= 0 or snapshot.player_health < snapshot.player_maximum * .20:
+            result = 'low_hp'
+        elif locked is not None and locked[0] == snapshot.scope and (
+                locked[1] in snapshot.defeated or (same_target and target.health <= 0)):
+            result = 'defeated'
+        elif now >= deadline:
+            result = 'timeout'
+        elif same_target and target.health > 0 and movement_mode not in (3, 5):
+            with self.lock:
+                if self.request_generation != generation or not self.desired.is_set():
+                    return
+                self.defense_identity = snapshot.scope, target.identity
+                self.defense_missing_since = None
+            if locked is None:
+                loop.combo = _parse_options()['combo']
+                loop.combo_index = 0
+                loop.next_combo_at = -float('inf')
+                loop.names = frozenset()
+                loop.radius = None
+            if loop.combo:
+                state = loop.step(snapshot, running=True, now=now)
+                self.update(**state, running=True, routine='defense', macro_active=snapshot.macro_active,
+                            target_label=target_label, selected_target_eligible=valid_selection,
+                            player_health=snapshot.player_health, player_maximum=snapshot.player_maximum)
+                return
+
+            from .gather_routine import fight_with_gather_macro
+
+            def interrupted():
+                with self.lock:
+                    cancelled = self.request_generation != generation or not self.desired.is_set()
+                return cancelled or self.closing.is_set() or not self.foreground()
+
+            self.update(state='attacking', running=True, routine='defense', macro_active=snapshot.macro_active,
+                        target_label=target_label, selected_target_eligible=True,
+                        message=f'Contra-atacando {target_label}.')
+            result = fight_with_gather_macro(backend, snapshot, stop=interrupted, timeout=deadline - now,
+                                             min_health_fraction=.20,
+                                             log=lambda message: self.update(message=message))
+        elif missing_since is None or now - missing_since < (5 if locked is None else 2):
+            if loop.was_running or snapshot.macro_active:
+                backend.stop_macro(force=True)
+            with self.lock:
+                if self.request_generation != generation or not self.desired.is_set():
+                    return
+                if self.defense_missing_since is None:
+                    self.defense_missing_since = now
+                self.status.update(state='waiting', running=True, routine='defense', macro_active=False,
+                                   target_label=target_label, selected_target_eligible=valid_selection,
+                                   message=f'Aguardando o alvo {attacker} ser confirmado.')
+                select = (locked is None and not valid_selection and movement_mode not in (3, 5)
+                          and attempts < 3 and now >= next_select)
+                if select:
+                    self.defense_select_attempts += 1
+                    self.defense_next_select = now + .6
+            if select and self.foreground() and self.desired.is_set():
+                try:
+                    backend.next_target(snapshot)
+                except TargetChanged:
+                    pass
+                except (OSError, ValueError, RuntimeError) as exc:
+                    self.update(defense_selection_error=str(exc))
+            return
+        else:
+            result = 'target_lost'
+
+        if loop.was_running or snapshot.macro_active:
+            backend.stop_macro(force=True)
+            loop.was_running = False
+            loop.target = None
+        with self.lock:
+            if self.request_generation == generation and self.mode == 'defense':
+                self.desired.clear()
+                if self.status.get('defense_result') == 'pending':
+                    self.status['defense_result'] = result
+                self.status.update(state='stopped', running=False, routine='defense', macro_active=False,
+                                   target_label=target_label, selected_target_eligible=valid_selection,
+                                   message='Autodefesa encerrada.')
+
     def stop(self):
         with self.lock:
             self.desired.clear();self.request_generation+=1
@@ -294,6 +600,11 @@ class MacroService:
                 try:
                     backend=self.factory(lambda text:self.update(message=text))
                     self.backend=backend
+                    try:
+                        import aion.map_nav_probe
+                        aion.map_nav_probe.probe_nav(backend.reader)
+                    except Exception:
+                        pass
                     break
                 except (RegistryChanged,NamePoolChanged):
                     if attempt==4:
@@ -305,6 +616,10 @@ class MacroService:
             loop=MacroLoop(backend,names=opts['combat_names'],center=None,radius=opts['radius'])  # centro = onde deu play
             activity_adapter=None;activity_mode=None;activity_generation=None;activity_message=None;last_preview=-1.0;unstable=0;defeated=deque(maxlen=32);defeated_total=0;attacked={};damage_events=0;last_scope=None;reported_deaths=set();collect_at=None;pending_collections=0
             autodefending=False;quest_driver=None;quest_generation=None;last_gather_health=None;current_position=None;last_pos_poll=-1.0;observed_monsters=set()
+            movement_mode = None
+            movement_player = None
+            movement_at = None
+            movement_position = None
             quest_rejected_targets = set()
             quest_scan_resume = 0.0
             quest_candidate = None
@@ -313,37 +628,72 @@ class MacroService:
             quest_marker_preview_at = 0.0
             self.update(connected=True,state='stopped',message='Pronto para iniciar.')
             while not self.closing.is_set():
-                active=self.desired.is_set()
-                with self.lock:current_mode=self.mode
                 now_mono = time.monotonic()
+                with self.lock:
+                    current_mode = self.mode
+                    if current_mode == 'shugo' and now_mono >= self._shugo_combat_until:
+                        self.desired.clear()
+                    active = self.desired.is_set()
+                    watching_defense = now_mono < self.defense_watch_until
                 if now_mono - last_pos_poll >= 0.5 and hasattr(backend, 'reader'):
                     last_pos_poll = now_mono
+                    movement_mode = movement_player = None
+                    movement_at = None
+                    movement_position = None
                     try:
                         st = backend.reader.flight_state()
                         pos = st.get('position', {}).get('position')
+                        movement_mode = st.get('movement', {}).get('MovementMode')
+                        movement_player = tuple(st.get('player_identity', ()))
+                        movement_at = time.monotonic()
                         if pos:
-                            current_position = [round(pos[0], 1), round(pos[1], 1), round(pos[2], 1)]
+                            movement_position = current_position = [round(pos[0], 1), round(pos[1], 1), round(pos[2], 1)]
                     except Exception:
                         pass
                 if current_mode == 'gathering' and hasattr(backend, 'reader') and (active or self._farm_alive()):
                     self._farm_tick(backend, active, current_position)
                     self.closing.wait(0.25)
                     continue
-                if active or loop.was_running or activity_adapter is not None or now_mono-last_preview>=1:
+                if active or loop.was_running or activity_adapter is not None or now_mono-last_preview >= (
+                        .20 if watching_defense else 1):
                     try:
                         snapshot=backend.snapshot();unstable=0
-                    except SnapshotUnavailable:
+                    except SnapshotUnavailable as snap_exc:
                         backend.stop_macro(force=False);unstable+=1
+                        try:
+                            import traceback as _tb
+                            _c=snap_exc.__cause__ or snap_exc
+                            (Path(__file__).resolve().parent.parent/'data'/'snapshot_error.log').write_text(
+                                ''.join(_tb.format_exception(type(_c),_c,_c.__traceback__)),'utf-8')
+                        except Exception:pass
                         self.update(state='waiting',running=self.desired.is_set(),message='Aguardando a atualização do alvo.',macro_active=None)
                         self.closing.wait(min(1.0,0.15*unstable));continue
                     last_preview=time.monotonic()
+                    if watching_defense and not active and self.foreground():
+                        ground_mode = movement_mode if (
+                            snapshot.player_identity == movement_player and movement_at is not None
+                            and last_preview - movement_at <= 1
+                        ) else None
+                        position_sample = ((movement_position, movement_at)
+                                           if ground_mode is not None and movement_position is not None else None)
+                        self.update(flight_motion=(ground_mode, movement_at) if ground_mode is not None else None,
+                                    route_position=position_sample)
+                        self.observe_defense_damage(snapshot, ground_mode)
                     if snapshot.target and snapshot.target.label:
                         clean = snapshot.target.label.split(' nível')[0].strip()
                         if clean and clean not in ('Inimigo', 'alvo', 'boss'):
                             observed_monsters.add(clean)
                     # Stop requested during a read must win over the old value.
-                    active=self.desired.is_set() and not self.closing.is_set()
-                    with self.lock:current_mode=self.mode;current_generation=self.request_generation
+                    with self.lock:
+                        current_mode = self.mode
+                        current_generation = self.request_generation
+                        if current_mode == 'shugo' and time.monotonic() >= self._shugo_combat_until:
+                            self.desired.clear()
+                        active = self.desired.is_set() and not self.closing.is_set()
+                    if current_mode == 'defense':
+                        self._defense_step(backend, loop, snapshot, current_generation, active, movement_mode)
+                        self.closing.wait(self.interval)
+                        continue
                     if (not active and current_mode == 'quests' and time.monotonic() >= quest_marker_preview_at
                             and snapshot.target is not None and snapshot.target.eligible and snapshot.target.health > 0):
                         quest_marker_preview_at = time.monotonic() + 1.0
@@ -463,15 +813,16 @@ class MacroService:
                             defeated.append(identity)
                             defeated_total+=1
                             reported_deaths.add(identity)
-                            pending_collections+=1
-                            if collect_at is None:
-                                collect_at=now if current_mode=='quests' else now+0.35
+                            if current_mode != 'shugo':
+                                pending_collections+=1
+                                if collect_at is None:
+                                    collect_at=now if current_mode=='quests' else now+0.35
                     else:
                         collect_at=None
                         pending_collections=0
                         if previously_running:
                             attacked.clear()
-                    if collect_at is not None:
+                    if collect_at is not None and current_mode != 'shugo':
                         backend.stop_macro(force=True)
                         if now>=collect_at and self.desired.is_set() and not self.closing.is_set():
                             collect=getattr(backend,'collect',None)
@@ -494,11 +845,12 @@ class MacroService:
                     else:
                         try:
                             c_opts = _parse_options()
-                            loop.names = frozenset(c_opts['combat_names'])
-                            loop.radius = c_opts['radius']
+                            loop.names = frozenset() if current_mode == 'shugo' else frozenset(c_opts['combat_names'])
+                            loop.radius = None if current_mode == 'shugo' else c_opts['radius']
                             if loop.combo != c_opts['combo']:
                                 loop.combo = c_opts['combo']; loop.combo_index = 0
                             quest_phase=None
+                            quest_defense=None
                             marked=None
                             if current_mode=='quests' and active:
                                 loop.names=frozenset();loop.radius=None
@@ -521,15 +873,37 @@ class MacroService:
                                     quest_candidate, quest_candidate_since = candidate, now
                                     quest_negative_reads = 0
                                 quest_negative_reads = quest_negative_reads + 1 if marked is False else 0
-                                quest_phase,quest_msg=quest_driver.tick(
-                                    tuple(current_position) if current_position else None,marked is True,now)
+                                quest_defense=quest_driver.defend(snapshot,now)
+                                if quest_defense is None:
+                                    quest_position = None
+                                    if (movement_position is not None and movement_at is not None
+                                            and snapshot.player_identity == movement_player
+                                            and 0 <= now - movement_at <= 1.25):
+                                        quest_position = tuple(movement_position)
+                                    quest_phase, quest_msg = quest_driver.tick(quest_position, marked is True, now)
                                 self.update(quest_click=quest_driver.last_click)
                             elif (current_mode=='quests' and quest_driver is not None
                                   and quest_driver.phase=='done' and quest_generation==current_generation):
                                 quest_phase,quest_msg=quest_driver.tick(None,False,now)
                             elif not active:
                                 quest_driver=None
-                            if quest_phase in ('travel', 'waiting', 'done'):
+                            if quest_defense in ('start', 'attack'):
+                                if (quest_defense=='start' and quest_driver.phase=='travel'
+                                        and getattr(backend,'supports_auto_move',False)):
+                                    try:
+                                        backend.auto_move(snapshot, (0.0, 0.0, 0.0), map_stop=True)
+                                    except (OSError, ValueError, RuntimeError):
+                                        pass
+                                state=loop.step(snapshot,running=True,now=now)
+                                if state['state']=='attacking':
+                                    state['message']=f'Autodefesa: {tgt.label}.'
+                            elif quest_defense in ('hold', 'resume'):
+                                loop.step(snapshot,running=False,now=now)
+                                state={'state':'waiting','message':(
+                                    'Confirmando o alvo da autodefesa.' if quest_defense=='hold'
+                                    else 'Retomando os alvos da missão.' if quest_driver.phase=='fight'
+                                    else 'Retomando o objetivo da missão.')}
+                            elif quest_phase in ('travel', 'waiting', 'done'):
                                 quest_rejected_targets.clear()
                                 quest_scan_resume = 0.0
                                 loop.step(snapshot,running=False,now=now)
@@ -583,7 +957,7 @@ class MacroService:
                                 attacked[identity]=snapshot.target.health
                                 while len(attacked)>128:
                                     attacked.pop(next(iter(attacked)))
-                    self.update(**state,connected=True,running=active,routine='quests' if current_mode=='quests' else 'combat',
+                    self.update(**state,connected=True,running=active,routine=current_mode,
                         macro_active=state['state']=='attacking' if active else (False if previously_running else snapshot.macro_active),
                         player_health=snapshot.player_health,player_maximum=snapshot.player_maximum,
                         player_position=current_position,nearby_monsters=sorted(observed_monsters),

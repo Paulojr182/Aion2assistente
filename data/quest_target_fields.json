@@ -1,0 +1,342 @@
+[
+  {
+    "mob": "DP KoboWorkF 001 (Nv. 40)",
+    "identity": [
+      492301,
+      2981398
+    ],
+    "fields": {
+      "actor.AionCharacter.CacheGuideMarkerComponent": null,
+      "actor.AionCharacter.CacheDirectionMarkerActor": null,
+      "actor.AionCharacter.NameplateWidgetComponent": {
+        "class": "WC_NamePlate_C"
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI": {
+        "class": "NamePlate_C"
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.PerspectiveWidgetComponentNC01.Widget": {
+        "class": "NamePlate_C"
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_VBox_Marker": {
+        "class": "AionVerticalBox",
+        "locally_visible": true,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_Pan_InteractionMarker": {
+        "class": "AionSizeBox",
+        "locally_visible": true,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_WS_MarkerType": {
+        "class": "AionWidgetSwitcher",
+        "locally_visible": true,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_Img_Marker": {
+        "class": "AionImage",
+        "locally_visible": true,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_Pan_ScanNumberTargetMarker": {
+        "class": "AionSizeBox",
+        "locally_visible": false,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_WS_ScanNumberTargetMarker": {
+        "class": "AionWidgetSwitcher",
+        "locally_visible": true,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_Img_ScanQuestBG": {
+        "class": "AionImage",
+        "locally_visible": false,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_Icon_TargetMarker": {
+        "class": "AionImage",
+        "locally_visible": false,
+        "slate_source": "absent",
+        "native_predicate_validated": true
+      }
+    }
+  },
+  {
+    "mob": "DP Oculazen 001 (Nv. 40)",
+    "identity": [
+      122996,
+      2962475
+    ],
+    "fields": {
+      "actor.AionCharacter.CacheGuideMarkerComponent": null,
+      "actor.AionCharacter.CacheDirectionMarkerActor": null,
+      "actor.AionCharacter.NameplateWidgetComponent": {
+        "class": "WC_NamePlate_C"
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI": {
+        "class": "NamePlate_C"
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.PerspectiveWidgetComponentNC01.Widget": {
+        "class": "NamePlate_C"
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_VBox_Marker": {
+        "class": "AionVerticalBox",
+        "locally_visible": true,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_Pan_InteractionMarker": {
+        "class": "AionSizeBox",
+        "locally_visible": false,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_WS_MarkerType": {
+        "class": "AionWidgetSwitcher",
+        "locally_visible": true,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_Img_Marker": {
+        "class": "AionImage",
+        "locally_visible": true,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_Pan_ScanNumberTargetMarker": {
+        "class": "AionSizeBox",
+        "locally_visible": false,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_WS_ScanNumberTargetMarker": {
+        "class": "AionWidgetSwitcher",
+        "locally_visible": true,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_Img_ScanQuestBG": {
+        "class": "AionImage",
+        "locally_visible": false,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_Icon_TargetMarker": {
+        "class": "AionImage",
+        "locally_visible": false,
+        "slate_source": "absent",
+        "native_predicate_validated": true
+      }
+    }
+  },
+  {
+    "mob": "DP KoboWorkF 001 (Nv. 40)",
+    "identity": [
+      492301,
+      2981398
+    ],
+    "fields": {
+      "actor.AionCharacter.CacheGuideMarkerComponent": null,
+      "actor.AionCharacter.CacheDirectionMarkerActor": null,
+      "actor.AionCharacter.NameplateWidgetComponent": {
+        "class": "WC_NamePlate_C"
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI": {
+        "class": "NamePlate_C"
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.PerspectiveWidgetComponentNC01.Widget": {
+        "class": "NamePlate_C"
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_VBox_Marker": {
+        "class": "AionVerticalBox",
+        "locally_visible": true,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_Pan_InteractionMarker": {
+        "class": "AionSizeBox",
+        "locally_visible": true,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_WS_MarkerType": {
+        "class": "AionWidgetSwitcher",
+        "locally_visible": true,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_Img_Marker": {
+        "class": "AionImage",
+        "locally_visible": true,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_Pan_ScanNumberTargetMarker": {
+        "class": "AionSizeBox",
+        "locally_visible": false,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_WS_ScanNumberTargetMarker": {
+        "class": "AionWidgetSwitcher",
+        "locally_visible": true,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_Img_ScanQuestBG": {
+        "class": "AionImage",
+        "locally_visible": false,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_Icon_TargetMarker": {
+        "class": "AionImage",
+        "locally_visible": false,
+        "slate_source": "absent",
+        "native_predicate_validated": true
+      }
+    }
+  },
+  {
+    "mob": "DP Oculazen 001 (Nv. 40)",
+    "identity": [
+      122996,
+      2962475
+    ],
+    "fields": {
+      "actor.AionCharacter.CacheGuideMarkerComponent": null,
+      "actor.AionCharacter.CacheDirectionMarkerActor": null,
+      "actor.AionCharacter.NameplateWidgetComponent": {
+        "class": "WC_NamePlate_C"
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI": {
+        "class": "NamePlate_C"
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.PerspectiveWidgetComponentNC01.Widget": {
+        "class": "NamePlate_C"
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_VBox_Marker": {
+        "class": "AionVerticalBox",
+        "locally_visible": true,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_Pan_InteractionMarker": {
+        "class": "AionSizeBox",
+        "locally_visible": false,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_WS_MarkerType": {
+        "class": "AionWidgetSwitcher",
+        "locally_visible": true,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_Img_Marker": {
+        "class": "AionImage",
+        "locally_visible": true,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_Pan_ScanNumberTargetMarker": {
+        "class": "AionSizeBox",
+        "locally_visible": false,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_WS_ScanNumberTargetMarker": {
+        "class": "AionWidgetSwitcher",
+        "locally_visible": true,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_Img_ScanQuestBG": {
+        "class": "AionImage",
+        "locally_visible": false,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_Icon_TargetMarker": {
+        "class": "AionImage",
+        "locally_visible": false,
+        "slate_source": "absent",
+        "native_predicate_validated": true
+      }
+    }
+  },
+  {
+    "mob": "DP KoboWorkF 001 (Nv. 40)",
+    "identity": [
+      492301,
+      2981398
+    ],
+    "fields": {
+      "actor.AionCharacter.CacheGuideMarkerComponent": null,
+      "actor.AionCharacter.CacheDirectionMarkerActor": null,
+      "actor.AionCharacter.NameplateWidgetComponent": {
+        "class": "WC_NamePlate_C"
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI": {
+        "class": "NamePlate_C"
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.PerspectiveWidgetComponentNC01.Widget": {
+        "class": "NamePlate_C"
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_VBox_Marker": {
+        "class": "AionVerticalBox",
+        "locally_visible": true,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_Pan_InteractionMarker": {
+        "class": "AionSizeBox",
+        "locally_visible": true,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_WS_MarkerType": {
+        "class": "AionWidgetSwitcher",
+        "locally_visible": true,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_Img_Marker": {
+        "class": "AionImage",
+        "locally_visible": true,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_Pan_ScanNumberTargetMarker": {
+        "class": "AionSizeBox",
+        "locally_visible": false,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_WS_ScanNumberTargetMarker": {
+        "class": "AionWidgetSwitcher",
+        "locally_visible": true,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_Img_ScanQuestBG": {
+        "class": "AionImage",
+        "locally_visible": false,
+        "slate_source": "fallback",
+        "native_predicate_validated": true
+      },
+      "actor.AionCharacter.NameplateWidgetComponent.AionLevelUIComponent.LevelUI.AionWidget_NamePlateChar.P_Icon_TargetMarker": {
+        "class": "AionImage",
+        "locally_visible": false,
+        "slate_source": "absent",
+        "native_predicate_validated": true
+      }
+    }
+  }
+]

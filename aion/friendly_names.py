@@ -25,6 +25,16 @@ MONSTER_NAME_MAP = {
 }
 
 
+MONSTER_DISPLAY_ALIASES = {
+    'AR1 BSZ Neuth 001': 'Klaw Mutante do Abismo',
+}
+
+
+def monster_display_label(label: str) -> str:
+    name, separator, level = label.partition(' (Nv. ')
+    return MONSTER_DISPLAY_ALIASES.get(name, name) + separator + level
+
+
 def resolve_gather_name(raw_name: str) -> str:
     if not raw_name:
         return 'Recurso'

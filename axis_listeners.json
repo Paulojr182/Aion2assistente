@@ -1,0 +1,31 @@
+{
+  "game_actions_executed": false,
+  "game_object": {
+    "address": 4982186016,
+    "class": "AionGameInstance"
+  },
+  "hub": 6306629376,
+  "state_entries": {
+    "1": [
+      0
+    ],
+    "2": [
+      0
+    ],
+    "4": [
+      128
+    ]
+  },
+  "state_entry_count": 178,
+  "listener_table_count": 32,
+  "listeners": {
+    "1": {
+      "listener_count": 0,
+      "entries": []
+    },
+    "2": {
+      "listener_count": 0,
+      "entries": []
+    }
+  }
+}

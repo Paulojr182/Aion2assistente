@@ -1,0 +1,4 @@
+{
+  "error": "[Errno 5] N\u00e3o foi poss\u00edvel abrir o processo para leitura.",
+  "trace": "Traceback (most recent call last):\n  File \"C:\\Users\\Paulinho7\\Documents\\KingAion2_Recriado\\explore_nav_methods.py\", line 22, in <module>\n    with ReadOnlyProcess(pid, r\"AION2\\Binaries\\Win64\\AION2.exe\", max_bytes=67108864) as process:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Paulinho7\\Documents\\KingAion2_Recriado\\aion\\native_memory.py\", line 78, in __init__\n    raise ProcessReadError(C.get_last_error(), 'N\u00e3o foi poss\u00edvel abrir o processo para leitura.')\naion.native_memory.ProcessReadError: [Errno 5] N\u00e3o foi poss\u00edvel abrir o processo para leitura.\n"
+}

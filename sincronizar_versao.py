@@ -128,6 +128,32 @@ def loose(sig):
     return {**sig, 'wild': wild}
 
 
+def nearest(sig, lo, hi, chunk, read, top=3):
+    """Diagnostico: candidatos mais parecidos (pedacos de 6 bytes fixos como ancora), com os bytes atuais."""
+    raw = sig['raw']; wild = loose(sig)['wild']; n = len(raw)
+    anchors = []
+    for off in range(0, n - 6, 3):
+        if not any(i in wild for i in range(off, off + 6)):
+            anchors.append((off, re.compile(re.escape(raw[off:off + 6]))))
+    votes = {}
+    for start in range(lo, hi, STEP):
+        data = chunk(start)
+        for off, rx in anchors:
+            for m in rx.finditer(data):
+                if m.start() < STEP:
+                    cand = start + m.start() - off
+                    votes[cand] = votes.get(cand, 0) + 1
+    best = sorted(votes.items(), key=lambda kv: -kv[1])[:20]
+    scored = []
+    for cand, _ in best:
+        cur = read(cand, n + 16)
+        if len(cur) < n: continue
+        same = sum(1 for i in range(n) if i in wild or cur[i] == raw[i])
+        scored.append({'rva': cand, 'score': round(same / n, 3), 'bytes': cur.hex()})
+    scored.sort(key=lambda x: -x['score'])
+    return scored[:top]
+
+
 def main():
     started = time.time()
     result = {'ok': False, 'started_at': started, 'game_actions_executed': False}
@@ -180,6 +206,8 @@ def main():
                     if len(found) == 1: s['loose'] = True
                 s['found'] = found[:3]
                 if len(found) == 1: s['new_rva'] = found[0]
+                elif not found and essential(s):
+                    s['near'] = nearest(s, lo, hi, chunk, read)
             # derivados (enderecos de dados lidos de instrucoes [rip+disp])
             derived = {}
             for s in sigs:
@@ -197,6 +225,21 @@ def main():
               f'| essenciais nao encontradas: {len(blocking)} | outras sem dica (o bot procura sozinho): {len(missing) - len(blocking)}')
         for s in blocking: print('  ESSENCIAL nao encontrada:', s['source'], s['name'], 'candidatos:', s.get('found'))
         result['missing_essential'] = [(s['source'], s['name'], s.get('found')) for s in blocking]
+        try:
+            if blocking:
+                # Copia do codigo ao redor das funcoes faltantes, para analise offline (somente leitura).
+                lo = max(0, min(x['old_rva'] for x in blocking) - WINDOW) // STEP * STEP
+                hi = min(size, max(x['old_rva'] for x in blocking) + WINDOW)
+                out = BASE / 'data' / f'code_dump_{lo:x}.bin'
+                with out.open('wb') as f:
+                    for start in range(lo, hi, STEP):
+                        f.write(chunk(start)[:STEP])
+                result['code_dump'] = {'file': out.name, 'rva_start': lo, 'rva_end': hi}
+                result['found_rvas'] = {x['name']: x['new_rva'] for x in sigs if 'new_rva' in x and x.get('name')}
+        except Exception as exc:
+            result['code_dump_error'] = str(exc)
+        result['near_candidates'] = {s['name']: {'old_rva': s['old_rva'], 'old_bytes': s['raw'].hex(), 'near': s.get('near', [])}
+                                     for s in blocking}
         if blocking:
             result['message'] = (f'{len(blocking)} assinatura(s) essencial(is) nao encontrada(s). Esta versao do jogo mudou demais; '
                                  'nada foi alterado. Envie data/sync_result.json para atualizar o bot.')

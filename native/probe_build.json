@@ -10,52 +10,64 @@
       "source_sha256": "70792ff7fcc93ec0a21efbd0294faf89bbab46bc1a6e612415377fe85b3e6ae9",
       "supports_controlled_game_calls": false
     },
+    "probe_test_host": {
+      "filename": "probe_test_host_b36ec3bcd655.exe",
+      "sha256": "238e34039ec4ad5bc7a8fc04b50f469559ea9394db8e81590585f6d94251e6af",
+      "source_sha256": "b36ec3bcd6559160cec88a2a8f72b817f6df62c0e309d7d09f138a1defe41e55",
+      "supports_controlled_game_calls": false
+    },
+    "lease_clock_test": {
+      "filename": "lease_clock_test_1ccbd7de95d6.exe",
+      "sha256": "e3d89d4662fd63d309aa11e11e5a7305d955ff1d52ec18ed435dc66cf1c0f0b0",
+      "source_sha256": "1ccbd7de95d694c563574f002d1050fc775e85e99992f912355eda49a65c7f7e",
+      "supports_controlled_game_calls": false
+    },
     "macro_cycle": {
-      "filename": "macro_cycle_94b7913063c9.dll",
-      "sha256": "3afcba66ff4a458cd68c1b6ee67b82f2fa738e62aa2b86e4a2d8baa22c623c22",
-      "source_sha256": "94b7913063c96602ad4fa06247febeeb868477b8df5c949211777f178ad88e09",
+      "filename": "macro_cycle_69d8c2e57484.dll",
+      "sha256": "c714ca473d309070e52abdb8fe67dca691f15a70d90e0dbcdbbb5172d74a1dcf",
+      "source_sha256": "69d8c2e5748427dc8f248d549433dde6ced6bec268c735f4e13f65b5fadcda77",
       "supports_controlled_game_calls": true
     },
     "movement_cycle": {
-      "filename": "movement_cycle_3ad112bec0b2.dll",
-      "sha256": "99f6f2cffb0269fb733c859dbb81a83091264f840a53d45fd9574866a4e65aa4",
-      "source_sha256": "3ad112bec0b28a07f1c28bc1bed35b0af987e2fb0f68565e1762f632e0c3fdf3",
+      "filename": "movement_cycle_6cdd1d99e227.dll",
+      "sha256": "2f7d1593901099164ded30721164427e463244e85f35d9d1d7e8000ad5916c6b",
+      "source_sha256": "6cdd1d99e227a3775e36e50061276765f8a0478670dcc5f9ad5c01223a8eb248",
       "supports_controlled_game_calls": true
     },
     "flight_toggle": {
-      "filename": "flight_toggle_b3a43a2e1baa.dll",
-      "sha256": "3bd2696800b90ab70f7577763625e71ef54087a6d88b75ded64fec568c5ad9fc",
-      "source_sha256": "b3a43a2e1baae42a84c344268f2fe365f39456763493825383e30a43037f7878",
+      "filename": "flight_toggle_616d1759da43.dll",
+      "sha256": "ff24c649f88cd5e0dd1a29eb472bf1a88c1b20abe858288ea9b795e95c97283c",
+      "source_sha256": "616d1759da43f6ac96663d7382e5af1a2492971963c66f48d6f8e86b04912e65",
       "supports_controlled_game_calls": true
     },
     "flight_movement": {
-      "filename": "flight_movement_234072ad76de.dll",
-      "sha256": "6740c1f8c2eba3c519adab17250b2b79259c9be8a00ae9f7a94e03cb1b0ca28b",
-      "source_sha256": "234072ad76ded8a719e140b05f333c15ee98ec2fa56d03fa8843138d8fbcc0cd",
+      "filename": "flight_movement_875888a803b9.dll",
+      "sha256": "c58faf0637fb49cfc958037e442e032cf69eb02c7f3c609e26bf04e8c1bb0a0b",
+      "source_sha256": "875888a803b94ee7d7bec3ef54823aa8a4eb5a0aaf991d7a6112f8920d1e6380",
       "supports_controlled_game_calls": true
     },
     "axis_pulse": {
-      "filename": "axis_pulse_3b0e7619f4d5.dll",
-      "sha256": "67e80829afafb3f5a3191c4ab93fffdd29e6f315a7fefb5e44eb71778c7abd94",
-      "source_sha256": "3b0e7619f4d596df09738e24452ea68243f1e4bdfca8cfb947d1c282a7d338e3",
+      "filename": "axis_pulse_849a5d2ecf00.dll",
+      "sha256": "793dd72482bb8406ba147bb8ab1bc6fdeb0cfa0127cdf73e93ce1c5d52f2adde",
+      "source_sha256": "849a5d2ecf0000769d9ee1445075212d97ac81bee8222bd280224a7a0a132b6e",
       "supports_controlled_game_calls": true
     },
     "auto_move": {
-      "filename": "auto_move_c11f006c3552.dll",
-      "sha256": "5fd40e29aabacd516763caefdfc72d4a8d957cbdd6cde747671f8349db3e7f10",
-      "source_sha256": "c11f006c35524a09a35fef7e2d17b03ae7cdae9438bbee3f15698190d9ccf364",
+      "filename": "auto_move_00e5a0aa0f58.dll",
+      "sha256": "c280595ed70d1b704f7169182331a576048e11391d6b9a4f146841af5ce5d6da",
+      "source_sha256": "00e5a0aa0f581de591e94f4ce5923f5a6b783c31f850d46dcb4117f7f5017ddb",
       "supports_controlled_game_calls": true
     },
     "autorun_toggle": {
-      "filename": "autorun_toggle_6a55417098cb.dll",
-      "sha256": "58ac8e94f06035c160859a14b35952962bbfc5f842f6b6354092b281f3b577d7",
-      "source_sha256": "6a55417098cb998127ec6b0451bcbe3c14c8791820b9ffd9b7114bd5a948e874",
+      "filename": "autorun_toggle_24cf45724346.dll",
+      "sha256": "f59304de3ce3d6f3bbad93bf0f91ec93099ab5e37532ab71a56634340e978fcb",
+      "source_sha256": "24cf45724346a0cf0421ff3acefdccb4399ebc545bce7c0ed40eb2c0aed102a2",
       "supports_controlled_game_calls": true
     },
     "flight_forward": {
-      "filename": "flight_forward_4e58bb7d24c0.dll",
-      "sha256": "e3a3061320ddbf2c79de7f25aa4467839819b89fca1aceab0e154369ccfc7b3d",
-      "source_sha256": "4e58bb7d24c03d38efbea1e45a1655c06f50cce22c66c7c37a72a29fd97294a7",
+      "filename": "flight_forward_5afee83a09ea.dll",
+      "sha256": "7fce578f086175662b1e367e244a27fed59cc8a1fecb703a24797c76dd1f35c4",
+      "source_sha256": "5afee83a09ea2ad37a43bab2690760943616a115643b4a58e1cccf75574a5921",
       "supports_controlled_game_calls": true
     }
   }

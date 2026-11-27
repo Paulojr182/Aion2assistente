@@ -64,11 +64,6 @@ def click_quest(hwnd, slot, expected_title=None):
         from PIL import ImageGrab
     except ImportError:
         return 'Pillow é necessário para reconhecer o rastreador.'
-
-    try:
-        from PIL import ImageGrab
-    except ImportError:
-        return 'Pillow é necessário para reconhecer o rastreador.'
     if not hwnd:
         return 'a janela do jogo está indisponível.'
     user32 = windll.user32
@@ -84,7 +79,7 @@ def click_quest(hwnd, slot, expected_title=None):
             expected_title, quest_title_key(quest_title_preview(screenshot, title, scale), scale)):
         return 'a missão nesta posição mudou. Atualize a lista e selecione novamente.'
     at_objective = bool(expected_title and quest_at_objective(screenshot, title, scale))
-    if at_objective and quest_row_selected(screenshot, title, scale):
+    if at_objective:
         return AT_OBJECTIVE
 
     def selection_confirmed():
@@ -107,11 +102,11 @@ def click_quest(hwnd, slot, expected_title=None):
     post.argtypes = [HWND, UINT, WPARAM, LPARAM]
     if user32.GetForegroundWindow() == hwnd:
         if _send_quest_shortcut(hwnd, slot) and selection_confirmed():
-            return AT_OBJECTIVE if at_objective else True
+            return True
 
     shortcut_posted = _post_quest_shortcut(post, hwnd, slot)
     if shortcut_posted and selection_confirmed():
-        return AT_OBJECTIVE if at_objective else True
+        return True
 
     screen = POINT(bbox[0] + title[0], bbox[1] + title[1])
     user32.WindowFromPoint.argtypes = [POINT]
@@ -136,9 +131,7 @@ def click_quest(hwnd, slot, expected_title=None):
     if not released:
         return 'o Windows recusou a liberação do clique na janela do jogo.'
     if selection_confirmed():
-        return AT_OBJECTIVE if at_objective else True
-    if at_objective:
-        return 'já no objetivo. Selecione a missão uma vez no rastreador do jogo para liberar o combate.'
+        return True
     shortcut = 'sem confirmação' if shortcut_posted else 'recusado pelo Windows'
     return f'Alt+{slot} enviado à janela: {shortcut}. Clique direto sem confirmação.'
 
@@ -160,6 +153,48 @@ class QuestDriver:
         self.current_visible_slot = None
         self.current_seen = False
         self.missing_reads = 0
+        self.travel_observation = None
+        self.defense_target = None
+        self.defense_missing_at = None
+        self.damage_at = None
+
+    def defend(self, snapshot, now):
+        """Handle a newly selected enemy after damage during travel or combat."""
+        target = snapshot.target
+        live = target is not None and target.eligible and target.health > 0 and target.maximum > 0
+        identity = target.identity if live else None
+        previous = self.travel_observation
+        self.travel_observation = (snapshot.scope, snapshot.player_health, identity)
+        if self.phase not in ('travel', 'fight') or previous is None or previous[0] != snapshot.scope:
+            self.defense_target = self.defense_missing_at = self.damage_at = None
+            return None
+        if self.defense_target is not None:
+            if self.defense_target in snapshot.defeated or (
+                    target is not None and target.identity == self.defense_target and target.health <= 0):
+                self.defense_target = None
+            elif identity == self.defense_target:
+                self.defense_missing_at = None
+                return 'attack'
+            elif self.defense_missing_at is None:
+                self.defense_missing_at = now
+                return 'hold'
+            elif now - self.defense_missing_at < 0.5:
+                return 'hold'
+            self.defense_target = self.defense_missing_at = self.damage_at = None
+            if self.phase == 'travel':
+                self.phase = 'start'
+                self.retry_at = now
+            else:
+                self.last_engaged = now
+            return 'resume'
+        if 0 < snapshot.player_health < previous[1]:
+            self.damage_at = now
+        if (identity is not None and identity != previous[2] and self.damage_at is not None
+                and now - self.damage_at <= 0.5):
+            self.damage_at = None
+            self.defense_target = identity
+            return 'start'
+        return None
 
     @property
     def slot(self):
@@ -170,7 +205,7 @@ class QuestDriver:
         if now < self.retry_at:
             return 'waiting', self.retry_message
         result = self.press(self.current_visible_slot, self.titles[str(self.slot)]) if self.read_tracker else self.press(self.slot)
-        self.last_click = {'slot': self.slot, 'confirmed': result is True or result is AT_OBJECTIVE,
+        self.last_click = {'slot': self.slot, 'confirmed': result is True,
                            'message': result if isinstance(result, str) else ''}
         if result is AT_OBJECTIVE:
             self.phase = 'fight'
@@ -195,7 +230,7 @@ class QuestDriver:
         return self._go(position, now)
 
     def _check_tracker(self, now):
-        from .quest_tracker import same_quest_title
+        from .quest_tracker import resolve_quest_slot
 
         reward_pending = False
         if now >= self.tracker_at:
@@ -205,15 +240,15 @@ class QuestDriver:
             except (ImportError, OSError, RuntimeError):
                 visible, rewards = {}, set()
             expected = self.titles.get(str(self.slot))
-            matches = [slot for slot, key in visible.items() if same_quest_title(expected, key)]
-            self.current_visible_slot = matches[0] if len(matches) == 1 else None
+            preferred = self.current_visible_slot if self.current_visible_slot is not None else self.slot
+            self.current_visible_slot, matches = resolve_quest_slot(expected, visible, preferred)
             if self.current_visible_slot is not None:
                 self.current_seen = True
                 self.missing_reads = 0
                 reward_pending = self.current_visible_slot in rewards
             elif not matches and len(visible) >= 2 and (
                     self.current_seen or any(
-                        sum(same_quest_title(self.titles.get(str(slot)), key) for key in visible.values()) == 1
+                        resolve_quest_slot(self.titles.get(str(slot)), visible, slot)[0] is not None
                         for slot in self.slots[self.index + 1:])):
                 self.missing_reads += 1
             else:
@@ -225,6 +260,7 @@ class QuestDriver:
                 self.phase = 'done'
                 return 'done', 'Sequência de missões encerrada. Recolha as recompensas pendentes no jogo.'
             self.phase = 'start'
+            self.current_visible_slot = None
             self.current_seen = False
             self.missing_reads = 0
             self.retry_at = self.tracker_at = now
@@ -247,12 +283,22 @@ class QuestDriver:
         if self.phase == 'start':
             return self._go(position, now)
         if self.phase == 'travel':
-            if position is not None and self.last_pos is not None and math.dist(position, self.last_pos) > 150:
-                self.last_pos = position; self.last_move = now
+            if now - self.travel_start > TRAVEL_TIMEOUT_S:
+                self.phase = 'start'
+                self.retry_at = now + CLICK_RETRY_S
+                self.retry_message = f'Missão {self.slot}: chegada sem confirmação. Tentando selecionar o objetivo novamente.'
+                return 'waiting', self.retry_message
+            if position is None:
+                self.last_pos = None
+                return 'travel', f'Missão {self.slot}: aguardando a posição do personagem.'
+            if self.last_pos is None or math.dist(position, self.last_pos) > 150:
+                self.last_pos = position
+                self.last_move = now
+            if self.travel_origin is None:
+                self.travel_origin = position
             arrived = now - self.last_move >= ARRIVE_STILL_S and now - self.travel_start >= 3.0
-            if arrived or now - self.travel_start > TRAVEL_TIMEOUT_S:
-                moved = (math.dist(position, self.travel_origin)
-                         if position is not None and self.travel_origin is not None else SMALL_MOVE + 1)
+            if arrived:
+                moved = math.dist(position, self.travel_origin)
                 self.stuck = self.stuck + 1 if moved < SMALL_MOVE else 0
                 self.phase = 'fight'; self.last_engaged = now
                 return 'fight', f'Missão {self.slot}: chegou, procurando inimigos.'

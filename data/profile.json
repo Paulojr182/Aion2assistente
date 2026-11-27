@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "options": {
+    "combat_targets": "AR4 BSZ DaevaWar 002 (Nv. 48), AR4 BSZ Rotan 002 (Nv. 46), AR4 BSZ Kalnif 002 (Nv. 46), AR4 BSZ KrallArc 002 (Nv. 47), AR4 BSZ BeritraC 04 002 (Nv. 47), AR4 BSZ AbyssSwarm 001 (Nv. 45), AR4 BSZ GraveSoul 002 (Nv. 47), TreeBranch (Nv. 13), ER WaterEle 001 (Nv. 14), Targon do Pântano (Nv. 14), ER Turtle (Nv. 14), ER Crab 001 (Nv. 14), Targon do Pântano (Nv. 45), SwampSlime (Nv. 13), AR1 WSA Rafflesia 001 (Nv. 46), AR1 WSA EleGuard 001 (Nv. 49), Aranha de Od do Pântano (Nv. 46), AR1 WSA Coradon V04 001 (Nv. 48), AR1 WSA Kalgolem 001 (Nv. 47), AR1 WSA Jellofi 001 (Nv. 46), AR1 WSA Lepisma V01 (Nv. 46), AR1 WSA Lepisma (Nv. 47), OV OwlSoldier (Nv. 28), OV C OwlElite CV01 Named (Nv. 45), OV OwlSoldier 07 (Nv. 29), OV OwlTotem 03 002 (Nv. 28), OV A OwlMagic Named (Nv. 45), OV Kuru (Nv. 28), RF SuraWar 001 (Nv. 41), RF DranaExtractor 001 (Nv. 41), RF SuraWar 03 001 (Nv. 41), RF SuraArc 001 (Nv. 41), DP BeritraD 07 001 (Nv. 41), RF AltBug CV01 001 (Nv. 41), AR1 BSZ DaevaWar 001 (Nv. 45), AR1 BSZ GraveSoul 001 (Nv. 45), AR1 BSZ Rotan 001 (Nv. 46), AR1 BSZ AbyssSwarm 001 (Nv. 45), AR1 DD GraveSoul 001 (Nv. 45), AR1 DD DaevaWar 001 (Nv. 45), AR1 DD AbyssSwarm 001 (Nv. 45), AR1 DD Rotan 001 (Nv. 46), AR1 STI DracoWar 001 (Nv. 47), AR1 STI AbyssSwarm 001 (Nv. 46), AR1 STI Fish V01 001 (Nv. 46), AR1 STI SulfurP 001 (Nv. 46), AR1 STI Agrint 001 (Nv. 46), AR1 STI DracoWar V02 001 (Nv. 48), AR1 STI Neuth 001 (Nv. 46), AR1 STI Slime 001 (Nv. 46), AR1 STI Agrint V01 001 (Nv. 47), AR1 STI DracoArc 04 001 (Nv. 47), AR1 BSZ KrallArc 001 (Nv. 46), AR1 BSZ KrallWar 001 (Nv. 46), AR1 BSZ Kalnif 001 (Nv. 46), Aranha de Od do Pântano (Nv. 15), AR1 WSA BeritraC 001 (Nv. 47), AR1 WSA BeritraD 03 001 (Nv. 48), AR1 WSA BeritraC 03 001 (Nv. 47), AR1 BeritraD 001 (Nv. 65), ER DarkEle 001 (Nv. 15), SwampFish (Nv. 14), D1 BCV Duduka (Nv. 42), D1 BCV BlackClaw 05 (Nv. 41), D1 BCV BlackClaw 03 (Nv. 41), D1 BCV Duduka (Nv. 41), D1 BCV KrallElite (Nv. 45), D1 BCV DraTotemA (Nv. 41), AR1 BSZ KrallElite 001 (Nv. 46), AR1 DD Neuth 001 (Nv. 45), AR1 DD Kalnif 001 (Nv. 46), AR1 DD KrallElite 001 (Nv. 46), AR1 STI NagaElite 04 001 (Nv. 48), AR1 STI AbyssSwarm 03 001 (Nv. 47), AR1 STI DracoWar V01 001 (Nv. 48), AR1 STI DracoElite 001 (Nv. 48), AR1 STI DracoArc 03 001 (Nv. 48), AR1 STI NagaElite 04 002 (Nv. 48), AR1 STI BeritraA 03 001 (Nv. 48)",
+    "circle_radius_m": 890.0,
+    "gather_targets": "Gema (Gemstone)",
+    "flight_min_stamina_pct": 70.0,
+    "combat_combo": "1:1,2:1,3:1,1:1",
+    "combat_style": "macro",
+    "combat_positions": "-14664.8, -94901.7, 437.1",
+    "gather_waypoints": "-14664.8, -94901.7, 437.1; -14664.8, -94901.7, 437.1; -14664.8, -94901.7, 437.1; -14664.8, -94901.7, 437.1; -14664.8, -94901.7, 437.1",
+    "gather_ground_only": false,
+    "quest_slots": "",
+    "quest_titles": {
+      "2": "0xc0000000000000e3860000071f8e0200000000000000061c30000038c030100000000000000030b1b0c002c60180819b9e37078fcf01858cc600363c0c040ce731cc660c480c2666200131f8602066318c66306000611b13001180c301033184613f861e0308d8d800fe031808198c23098061801843c68007f010c040cc6118cc020c00c21e1c30031b8603f66308fe313864061070c18018f8301fb31846e0f1f9c0300000000000018000000030000000:3e00000004000000000000200000000100000000310000000c000000000000600000000100000000318b2d678e2c0b340e5a167232cb341f0f03e1e7319131888c440120106202623301201111033026319f2108cc7c0f1810421e62320f1811118231e4311021088c40110c1042226232110c11110332243318210c8c6013041842266332130419190322643c0f2107063c1d380e423a31921d380d0e03e3a4000000000000000000000000000000000002000000000000000000000000000000000000000200000000000000000000000000000000000000020000"
+    },
+    "auto_relog": true,
+    "visual_takeoff_stamina": 20,
+    "visual_resource_names": [
+      "Od"
+    ]
+  }
+}

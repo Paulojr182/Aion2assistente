@@ -53,12 +53,22 @@ class RouteNavigator:
         return False
 
     def land(self):
-        """Sem spot para coletar e ainda no ar: aperta V (Move_Fly) para pousar."""
+        """Encerra o voo e espera o personagem tocar o chão."""
         try:
-            if self._flight_state()['movement']['MovementMode'] != 5: return True
-            self.release_all()
-            self.log('Sem spot no raio e no ar: pousando (V).')
-            return self.transport.flight_land(self.transport.snapshot())
+            mode = self._flight_state()['movement']['MovementMode']
+            if mode == 5:
+                self.release_all()
+                self.log('Encerrando o voo para retomar a rota no chão.')
+                if not self.transport.flight_land(self.transport.snapshot()):
+                    return False
+            elif mode != 3:
+                return mode == 1
+            deadline = time.monotonic() + 8.0
+            while time.monotonic() < deadline:
+                if self._flight_state()['movement']['MovementMode'] == 1:
+                    return True
+                time.sleep(0.1)
+            return False
         except Exception as exc:
             self.log(f'Nao consegui pousar: {exc}')
             return False
@@ -167,7 +177,11 @@ class RouteNavigator:
 
     def send_goal(self, goal):
         """Caminhada aprovada; voo usa controle 3D separado."""
-        reply = self.transport.auto_move(self.transport.snapshot(),goal,execute=True,map_position=True)
+        visual_map = getattr(self, 'visual_map', None)
+        if visual_map is not None and abs(goal[2] - self.position()[2]) <= AERIAL_HEIGHT:
+            reply = {'map_click': visual_map.mark(goal)}
+        else:
+            reply = self.transport.auto_move(self.transport.snapshot(),goal,execute=True,map_position=True)
         if not hasattr(self, 'send_receipts'):
             self.send_receipts = []
         self.send_receipts.append({'goal':goal,'aerial':False,'reply':reply})
@@ -188,6 +202,11 @@ class RouteNavigator:
             time.sleep(0.1)
         return False
 
+    def has_takeoff_stamina(self):
+        stamina = self.reader.flight_stamina_ratio()
+        return (stamina is not None and math.isfinite(stamina)
+                and stamina >= getattr(self, 'min_stamina', FLIGHT_MIN_STAMINA))
+
     def go_flight(self, goal, *, reach=110.0, timeout=60.0, interrupt=None):
         """Controle 3D por pulsos normais, sem pedidos de rota que desfazem voo.
         Avanca e ganha/perde altura ao mesmo tempo; nao presume trajeto livre.
@@ -195,8 +214,7 @@ class RouteNavigator:
         state = self._flight_state()
         identity = (state['session'], tuple(state['player_identity']))
         if state['movement']['MovementMode'] != 5:
-            stamina = self.reader.flight_stamina_ratio()
-            if stamina is None or not math.isfinite(stamina) or stamina < getattr(self, 'min_stamina', FLIGHT_MIN_STAMINA):
+            if not self.has_takeoff_stamina():
                 return 'aguardando estamina'
             if state['movement']['MovementMode'] != 1:
                 raise RuntimeError('Decolagem exige personagem no solo.')
@@ -487,7 +505,8 @@ class RouteNavigator:
         finally:
             self._release(button)
 
-    def go(self, goal, *, reach=110.0, timeout=120.0, max_retries=3, interrupt=None):
+    def go(self, goal, *, reach=110.0, timeout=120.0, max_retries=3, interrupt=None,
+           allow_flight=True):
         goal = tuple(goal)
         self.expect_flight = False
         if interrupt is not None:
@@ -498,20 +517,30 @@ class RouteNavigator:
         if math.dist(self.position(), goal) <= reach:
             self.stop()
             return True
-        if getattr(self, 'flight', False):
-            mode = self._flight_state()['movement']['MovementMode']
-            if mode == 5 or abs(goal[2] - self.position()[2]) > 300.0:
-                if mode != 5:
-                    below = self.approach_below(goal, interrupt=interrupt)
-                    if below is not True:
-                        return below
-                return self.go_flight(goal,reach=reach,timeout=min(timeout,60.0),interrupt=interrupt)
+        if getattr(self, 'flight', False) and not self.land():
+            return 'pouso pendente'
+        if getattr(self, 'flight', False) and allow_flight:
+            if goal[2] - self.position()[2] > AERIAL_HEIGHT:
+                if not self.has_takeoff_stamina():
+                    return 'aguardando estamina'
+                below = self.approach_below(goal, interrupt=interrupt)
+                if below is not True:
+                    return below
+                here = self.position()
+                if math.dist(here, goal) <= reach:
+                    return True
+                if goal[2] - here[2] > AERIAL_HEIGHT:
+                    return self.go_flight(goal, reach=reach, timeout=min(timeout, 60.0), interrupt=interrupt)
         if not self.mount():
             return 'sem montaria'
+        origin = self.position()
         if not self.send_goal(goal):
             return 'aguardando estamina'
         retries = 0; deadline = time.monotonic() + timeout
-        best = math.dist(self.position(), goal); best_t = time.monotonic()
+        best = math.dist(origin, goal); best_t = time.monotonic()
+        moved = False
+        last_position = origin
+        last_motion = best_t
         while time.monotonic() < deadline:
             time.sleep(0.25)
             if interrupt is not None:
@@ -520,7 +549,11 @@ class RouteNavigator:
                     self.stop(); self.log(f'Parando: {reason}'); return reason
             current = self.position()
             dist = math.dist(current, goal)
-            self.trace.append({'t': round(time.monotonic(), 2), 'dist': round(dist),
+            now = time.monotonic()
+            moved = moved or math.dist(origin, current) >= 50.0
+            if math.dist(last_position, current) >= 25.0:
+                last_position, last_motion = current, now
+            self.trace.append({'t': round(now, 2), 'dist': round(dist),
                                'horizontal': round(math.dist(current[:2], goal[:2])),
                                'height_remaining': round(goal[2] - current[2])})
             if getattr(self, 'flight', False):
@@ -533,20 +566,28 @@ class RouteNavigator:
                 self.stop()
                 return True
             if dist < best - 50:
-                best, best_t = dist, time.monotonic()
-            elif time.monotonic() - best_t > 4.0:
-                if getattr(self, 'flight', False):
+                best, best_t = dist, now
+            elif now - last_motion > 4.0 or now - best_t > 15.0:
+                if (getattr(self, 'flight', False) and allow_flight
+                        and goal[2] - current[2] > AERIAL_HEIGHT):
                     self.stop()
-                    self.log('Voo sem progresso: encerrando para analisar altura e modo, sem repetir decolagem.')
-                    return 'voo sem progresso'
+                    self.log('Rota terrestre travada com desnível. Verificando se dá para chegar voando.')
+                    return self.go_flight(goal, reach=reach, timeout=min(timeout, 60.0), interrupt=interrupt)
                 retries += 1
                 if retries > max_retries:
                     self.stop(); self.log('Não consegui chegar (sem progresso).'); return False
-                self.log('Sem progresso: cancelando e pedindo o destino de novo.')
+                if moved:
+                    self.log('O trajeto do mapa parou de se aproximar. Remarcando o mesmo destino.')
+                else:
+                    self.log('O personagem não saiu do lugar. Remarcando o mesmo destino.')
                 self.stop()
                 if not self.mount():
                     self.stop(); return 'sem montaria'
                 if not self.send_goal(goal):
                     return 'aguardando estamina'
-                best_t = time.monotonic()
+                origin = current
+                last_position = current
+                moved = False
+                best = dist
+                best_t = last_motion = time.monotonic()
         self.stop(); self.log('Tempo esgotado.'); return False

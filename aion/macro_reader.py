@@ -125,30 +125,95 @@ class MacroReader:
                 time.sleep(0.02)
 
     def flight_stamina_ratio(self):
-        from .resource_container import capture_resources
+        """Read the calibrated flight HUD only from the foreground game."""
+        from ctypes import windll
+        from ctypes.wintypes import HWND
+        from .flight_gauge import FlightGauge
+        from .quest_tracker import capture_quest_tracker
+
+        calibration = self.base / 'data' / 'flight_gauge.json'
+        if not calibration.is_file() or not self.window:
+            return None
+        foreground = windll.user32.GetForegroundWindow
+        foreground.restype = HWND
+        if foreground() != self.window:
+            return None
         try:
-            with self.process(8388608) as process:
-                player=observe_player(process,self.roots)
-                if not player.get('player_present'):return None
-                registry=ObjectRegistry(process,self.roots)
-                role=player['roles']['player']
-                actor=registry.resolve_pair(role['index'],role['serial'])
-                if actor is None:return None
-                layout=self.resources
-                address=actor['address']+layout['private_offset']
-                raw=process.read(address,8)
-                private=struct.unpack('<Q',raw)[0]
-                if not private:return None
-                values=capture_resources(process.read,private+layout['container_offset'],max_slots=512,max_bytes=65536)
-                for cur_k,max_k in ((3,11),(4,12),(5,13),(6,14)):
-                    if cur_k in values and max_k in values:
-                        max_v=values[max_k]&0xFFFFFFFF
-                        if max_v>0:
-                            cur_v=values[cur_k]&0xFFFFFFFF
-                            return max(0.0,min(1.0,cur_v/float(max_v)))
-                return 1.0
-        except Exception:
-            return 1.0
+            gauge = getattr(self, '_flight_gauge', None)
+            if gauge is None:
+                gauge = self._flight_gauge = FlightGauge.load(calibration)
+            frame, _ = capture_quest_tracker(self.window, full_window=True)
+            if foreground() == self.window:
+                return gauge.ratio(frame)
+        except (OSError, ValueError, RuntimeError, TypeError, KeyError):
+            pass
+        return None
+
+    def shugo_state(self, *, include_arena=False):
+        from .shugo_arena import load_arena_references, read_arena_panel
+        from .shugo_confirmation import classify_confirmation, load_confirmation_references
+        from .shugo_result import load_result_template, read_merchants_result
+        from .shugo_schedule import find_merchants_card, load_merchant_templates
+        from .shugo_state import observe_shugo, read_reward_cards
+        from .quest_tracker import capture_quest_tracker
+
+        with self.process(16777216) as process:
+            state = observe_shugo(process, self.roots, self.visibility, self.target_definitions)
+        if state['stage'] == 'schedule' and self.window:
+            state['merchants_card'] = None
+            path = self.base / 'data' / 'shugo_merchant_references.json'
+            if path.is_file():
+                try:
+                    templates = getattr(self, '_shugo_merchant_templates', None)
+                    if templates is None:
+                        templates = self._shugo_merchant_templates = load_merchant_templates(path)
+                    frame, _ = capture_quest_tracker(self.window, full_window=True)
+                    state['merchants_card'] = find_merchants_card(frame, templates)
+                except (OSError, RuntimeError, ValueError, TypeError):
+                    pass
+        elif state['stage'] == 'event_result' and self.window:
+            state['merchants_result'] = False
+            path = self.base / 'data' / 'shugo_result_reference.txt'
+            if path.is_file():
+                try:
+                    template = getattr(self, '_shugo_result_template', None)
+                    if template is None:
+                        template = self._shugo_result_template = load_result_template(path)
+                    frame, _ = capture_quest_tracker(self.window, full_window=True)
+                    state['merchants_result'] = read_merchants_result(frame, template)
+                except (OSError, RuntimeError, ValueError):
+                    pass
+        elif state['stage'] == 'reward_cards' and self.window:
+            try:
+                frame, _ = capture_quest_tracker(self.window, full_window=True)
+                state['cards'] = read_reward_cards(frame)
+            except (OSError, RuntimeError):
+                state['cards'] = None
+        elif state['stage'] == 'unverified_confirmation' and self.window:
+            state['confirmation'] = None
+            path = self.base / 'data' / 'shugo_confirmation_references.json'
+            if path.is_file():
+                try:
+                    references = getattr(self, '_shugo_confirmation_references', None)
+                    if references is None:
+                        references = self._shugo_confirmation_references = load_confirmation_references(path)
+                    frame, _ = capture_quest_tracker(self.window, full_window=True)
+                    state['confirmation'] = classify_confirmation(frame, references)
+                except (OSError, RuntimeError, ValueError, TypeError, KeyError):
+                    pass
+        elif state['stage'] == 'closed' and include_arena and self.window:
+            state['arena_panel'] = None
+            path = self.base / 'data' / 'shugo_arena_references.json'
+            if path.is_file():
+                try:
+                    references = getattr(self, '_shugo_arena_references', None)
+                    if references is None:
+                        references = self._shugo_arena_references = load_arena_references(path)
+                    frame, _ = capture_quest_tracker(self.window, full_window=True)
+                    state['arena_panel'] = read_arena_panel(frame, references)
+                except (OSError, RuntimeError, ValueError, TypeError):
+                    pass
+        return state
 
     def gather_sources(self):
         with self.process(33554432) as process:
