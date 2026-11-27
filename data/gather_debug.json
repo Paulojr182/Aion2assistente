@@ -1,0 +1,26 @@
+{
+  "player": [
+    100,
+    0,
+    0
+  ],
+  "anchor": null,
+  "radius": null,
+  "names": null,
+  "skipped": "coletado ha pouco: Diamante",
+  "report_keys": {},
+  "targets": [
+    {
+      "friendly": "Diamante",
+      "raw": "Diamante",
+      "distance": null,
+      "mastery": true,
+      "observed": true,
+      "position": [
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

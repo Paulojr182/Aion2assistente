@@ -1,0 +1,172 @@
+{
+  "card_class": "FWindow_FieldEvent_Schedule_ListItem_C",
+  "button_class": "AionButton",
+  "signals": [
+    {
+      "owner": "AionButton",
+      "field": "PressedAudioEvent",
+      "kind": "ObjectProperty",
+      "stride": 8
+    },
+    {
+      "owner": "AionButton",
+      "field": "ClickedAudioEvent",
+      "kind": "ObjectProperty",
+      "stride": 8
+    },
+    {
+      "owner": "AionButton",
+      "field": "ReleasedOutsideAudioEvent",
+      "kind": "ObjectProperty",
+      "stride": 8
+    },
+    {
+      "owner": "AionButton",
+      "field": "OnLongPressed",
+      "kind": "MulticastInlineDelegateProperty",
+      "stride": 16,
+      "bindings": []
+    },
+    {
+      "owner": "AionButton",
+      "field": "OnFunctionalClicked",
+      "kind": "MulticastInlineDelegateProperty",
+      "stride": 16,
+      "bindings": []
+    },
+    {
+      "owner": "AionButton",
+      "field": "bUsePressedOpacity",
+      "kind": "BoolProperty",
+      "stride": 1
+    },
+    {
+      "owner": "Button",
+      "field": "OnClicked",
+      "kind": "MulticastInlineDelegateProperty",
+      "stride": 16,
+      "bindings": [
+        {
+          "handler": "OnSelectClicked",
+          "instance": 0,
+          "receiver_class": "FWindow_FieldEvent_Schedule_ListItem_C"
+        },
+        {
+          "handler": "OnClickedCallback",
+          "instance": 0,
+          "receiver_class": "AionButton"
+        }
+      ]
+    },
+    {
+      "owner": "Button",
+      "field": "OnPressed",
+      "kind": "MulticastInlineDelegateProperty",
+      "stride": 16,
+      "bindings": [
+        {
+          "handler": "OnPressedCallback",
+          "instance": 0,
+          "receiver_class": "AionButton"
+        }
+      ]
+    },
+    {
+      "owner": "Button",
+      "field": "OnReleased",
+      "kind": "MulticastInlineDelegateProperty",
+      "stride": 16,
+      "bindings": [
+        {
+          "handler": "OnReleasedCallback",
+          "instance": 0,
+          "receiver_class": "AionButton"
+        }
+      ]
+    },
+    {
+      "owner": "Widget",
+      "field": "bIsEnabledDelegate",
+      "kind": "DelegateProperty",
+      "stride": 16
+    },
+    {
+      "owner": "Widget",
+      "field": "ToolTipTextDelegate",
+      "kind": "DelegateProperty",
+      "stride": 16
+    },
+    {
+      "owner": "Widget",
+      "field": "ToolTipWidgetDelegate",
+      "kind": "DelegateProperty",
+      "stride": 16
+    },
+    {
+      "owner": "Widget",
+      "field": "VisibilityDelegate",
+      "kind": "DelegateProperty",
+      "stride": 16
+    },
+    {
+      "owner": "FWindow_FieldEvent_Schedule_ListItem_C",
+      "field": "Img_SelectFx",
+      "kind": "ObjectProperty",
+      "stride": 8
+    },
+    {
+      "owner": "AionWidget_FieldEvent_Schedule_ListItem",
+      "field": "P_Btn_Select",
+      "kind": "ObjectProperty",
+      "stride": 8
+    },
+    {
+      "owner": "AionWidget_FieldEvent_Schedule_ListItem",
+      "field": "P_Anim_Select_Imm",
+      "kind": "ObjectProperty",
+      "stride": 8
+    },
+    {
+      "owner": "AionWidget_FieldEvent_Schedule_ListItem",
+      "field": "P_Anim_Deselect_Imm",
+      "kind": "ObjectProperty",
+      "stride": 8
+    },
+    {
+      "owner": "UserWidget",
+      "field": "ColorAndOpacityDelegate",
+      "kind": "DelegateProperty",
+      "stride": 16
+    },
+    {
+      "owner": "UserWidget",
+      "field": "ForegroundColorDelegate",
+      "kind": "DelegateProperty",
+      "stride": 16
+    },
+    {
+      "owner": "Widget",
+      "field": "bIsEnabledDelegate",
+      "kind": "DelegateProperty",
+      "stride": 16
+    },
+    {
+      "owner": "Widget",
+      "field": "ToolTipTextDelegate",
+      "kind": "DelegateProperty",
+      "stride": 16
+    },
+    {
+      "owner": "Widget",
+      "field": "ToolTipWidgetDelegate",
+      "kind": "DelegateProperty",
+      "stride": 16
+    },
+    {
+      "owner": "Widget",
+      "field": "VisibilityDelegate",
+      "kind": "DelegateProperty",
+      "stride": 16
+    }
+  ]
+}

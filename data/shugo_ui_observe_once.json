@@ -1,0 +1,40 @@
+[
+  {
+    "time": "11:43:19",
+    "state": {
+      "FieldEvent": {
+        "class": "FWindow_FieldEvent_C",
+        "visible": true,
+        "fields": {
+          "P_Tab_Schedule": {
+            "kind": "ObjectProperty"
+          },
+          "P_Tab_Shop": {
+            "kind": "ObjectProperty"
+          },
+          "TabListComponent": {
+            "kind": "ObjectProperty"
+          },
+          "P_Pan_TabList": {
+            "kind": "ObjectProperty"
+          }
+        }
+      },
+      "HUDEffect": {
+        "class": "Common_HUDEffectMaster_C",
+        "visible": true,
+        "fields": {}
+      },
+      "SystemMsgStatusChange": {
+        "class": "Common_SystemMsg_StatusChange_C",
+        "visible": true,
+        "fields": {}
+      },
+      "HUD_Overlay": {
+        "class": "HUD_ReceiveListPanel_C",
+        "visible": true,
+        "fields": {}
+      }
+    }
+  }
+]

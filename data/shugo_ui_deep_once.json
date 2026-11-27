@@ -1,0 +1,2831 @@
+[
+  {
+    "time": "11:43:56",
+    "state": {
+      "FieldEvent": {
+        "class": "FWindow_FieldEvent_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule": {
+        "class": "Button_Tab_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Shop": {
+        "class": "Button_Tab_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Pan_TabList": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_WS_Contents": {
+        "class": "AionWidgetSwitcher",
+        "state": {
+          "ActiveWidgetIndex": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule": {
+        "class": "FWindow_FieldEvent_Schedule_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_CoinShop": {
+        "class": "FWindow_CoinShopList_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_GNB": {
+        "class": "Common_GNB_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Img_Lock": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Schedule.P_Anim_Start": {
+        "class": "WidgetAnimation",
+        "state": {}
+      },
+      "FieldEvent.P_Tab_Schedule.P_Btn_Button": {
+        "class": "AionButton",
+        "state": {
+          "IsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Pan_Button": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Pan_Selected": {
+        "class": "AionCanvasPanel",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Size_Button": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Img_Button": {
+        "class": "AionImage",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Img_Icon": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Schedule.P_Size_Icon": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Schedule.P_Txt_Text": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Txt_SubText": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Schedule.P_Img_RedDot": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Shop.P_Img_Lock": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Shop.P_Btn_Button": {
+        "class": "AionButton",
+        "state": {
+          "IsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Shop.P_Pan_Button": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Shop.P_Pan_Selected": {
+        "class": "AionCanvasPanel",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Shop.P_Size_Button": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Shop.P_Img_Button": {
+        "class": "AionImage",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Shop.P_Img_Icon": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Shop.P_Size_Icon": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Shop.P_Txt_Text": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Shop.P_Txt_SubText": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Shop.P_Img_RedDot": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Schedule.P_Scroll_TabList": {
+        "class": "AionScrollBox",
+        "state": {
+          "ScrollWhenFocusChanges": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_VBox_SubTab": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_WS_Schedule": {
+        "class": "AionWidgetSwitcher",
+        "state": {
+          "ActiveWidgetIndex": 1
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_Txt_Empty": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Schedule.P_Scroll_List": {
+        "class": "AionScrollBox",
+        "state": {
+          "ScrollWhenFocusChanges": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_Flow_List": {
+        "class": "AionFlowPanel",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo": {
+        "class": "FWindow_FieldEvent_Schedule_Info_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_CoinShop.P_Flow_MainTab": {
+        "class": "AionFlowPanel",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Flow_SubTab": {
+        "class": "AionFlowPanel",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll": {
+        "class": "Button_Text_1_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb": {
+        "class": "Button_Text_3_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Flow_Item": {
+        "class": "AionFlowPanel",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_GNB.P_CurrencyList": {
+        "class": "Common_CurrencyList_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_GNB.P_Btn_Close": {
+        "class": "AionButton",
+        "state": {
+          "IsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_GNB.P_Txt_Title": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_GNB.P_Txt_GlyphTitle": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_GNB.P_WS_Type": {
+        "class": "AionWidgetSwitcher",
+        "state": {
+          "ActiveWidgetIndex": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_GNB.P_Btn_Currency_Tooltip": {
+        "class": "Button_Tooltip_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Btn_Button.ClickedAudioEvent": {
+        "class": "AkAudioEvent",
+        "state": {}
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.VBox_Reward": {
+        "class": "AionVerticalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.VBox_RewardKey": {
+        "class": "AionVerticalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_WS_Thumbnail": {
+        "class": "AionWidgetSwitcher",
+        "state": {
+          "ActiveWidgetIndex": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Movie": {
+        "class": "Common_Movie_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Img_Thumbnail": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Txt_Title": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Img_Icon": {
+        "class": "AionImage",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Txt_Member": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Txt_Minimum": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Txt_Time": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Scroll_Rule": {
+        "class": "AionScrollBox",
+        "state": {
+          "ScrollWhenFocusChanges": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_RTxt_Rule": {
+        "class": "AionRichTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_HBox_TicketInfo": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Img_Ticket": {
+        "class": "AionImage",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_RTxt_TicketCount": {
+        "class": "AionRichTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Btn_View": {
+        "class": "Button_Icon_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Scroll_Reward": {
+        "class": "AionScrollBox",
+        "state": {
+          "ScrollWhenFocusChanges": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Flow_Reward": {
+        "class": "Common_SlotList_C",
+        "state": {
+          "SlotSelectedIcon": 0,
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Txt_RewardKey_Title": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Btn_Guide": {
+        "class": "Button_Tooltip_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Btn_AutoMove": {
+        "class": "Button_Text_2_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Btn_Teleport": {
+        "class": "Button_Price_1_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Btn_Entrance": {
+        "class": "Button_Text_1_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Btn_Subscribe": {
+        "class": "Common_SubscribeButton_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Btn_Button": {
+        "class": "AionButton",
+        "state": {
+          "IsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Pan_Button": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Size_Button": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Img_Button": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Img_Icon": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Size_Icon": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Txt_Text": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Txt_SubText": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Img_RedDot": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Spacer1": {
+        "class": "AionSpacer",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Spacer2": {
+        "class": "AionSpacer",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Img_Dimmed": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Btn_Button": {
+        "class": "AionButton",
+        "state": {
+          "IsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Pan_Button": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Size_Button": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Img_Button": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Img_Icon": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Size_Icon": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Txt_Text": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Img_RedDot": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Spacer1": {
+        "class": "AionSpacer",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Img_Dimmed": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_GNB.P_CurrencyList.EntryBox_CurrencyList": {
+        "class": "AionDynamicEntryBox",
+        "state": {
+          "EntryBoxType": 0,
+          "EntryHorizontalAlignment": 0,
+          "EntryVerticalAlignment": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_GNB.P_Btn_Close.ClickedAudioEvent": {
+        "class": "AkAudioEvent",
+        "state": {}
+      }
+    }
+  },
+  {
+    "time": "11:44:11",
+    "state": {
+      "error": "ReflectionChanged: Metadados mudaram na verifica\u00e7\u00e3o."
+    }
+  },
+  {
+    "time": "11:44:12",
+    "state": {
+      "FieldEvent": {
+        "class": "FWindow_FieldEvent_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule": {
+        "class": "Button_Tab_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Shop": {
+        "class": "Button_Tab_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Pan_TabList": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_WS_Contents": {
+        "class": "AionWidgetSwitcher",
+        "state": {
+          "ActiveWidgetIndex": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule": {
+        "class": "FWindow_FieldEvent_Schedule_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_CoinShop": {
+        "class": "FWindow_CoinShopList_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_GNB": {
+        "class": "Common_GNB_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Img_Lock": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Schedule.P_Anim_Start": {
+        "class": "WidgetAnimation",
+        "state": {}
+      },
+      "FieldEvent.P_Tab_Schedule.P_Btn_Button": {
+        "class": "AionButton",
+        "state": {
+          "IsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Pan_Button": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Pan_Selected": {
+        "class": "AionCanvasPanel",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Size_Button": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Img_Button": {
+        "class": "AionImage",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Img_Icon": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Schedule.P_Size_Icon": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Schedule.P_Txt_Text": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Txt_SubText": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Schedule.P_Img_RedDot": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Shop.P_Img_Lock": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Shop.P_Btn_Button": {
+        "class": "AionButton",
+        "state": {
+          "IsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Shop.P_Pan_Button": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Shop.P_Pan_Selected": {
+        "class": "AionCanvasPanel",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Shop.P_Size_Button": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Shop.P_Img_Button": {
+        "class": "AionImage",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Shop.P_Img_Icon": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Shop.P_Size_Icon": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Shop.P_Txt_Text": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Shop.P_Txt_SubText": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Shop.P_Img_RedDot": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Schedule.P_Scroll_TabList": {
+        "class": "AionScrollBox",
+        "state": {
+          "ScrollWhenFocusChanges": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_VBox_SubTab": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_WS_Schedule": {
+        "class": "AionWidgetSwitcher",
+        "state": {
+          "ActiveWidgetIndex": 1
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_Txt_Empty": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Schedule.P_Scroll_List": {
+        "class": "AionScrollBox",
+        "state": {
+          "ScrollWhenFocusChanges": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_Flow_List": {
+        "class": "AionFlowPanel",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo": {
+        "class": "FWindow_FieldEvent_Schedule_Info_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_CoinShop.P_Flow_MainTab": {
+        "class": "AionFlowPanel",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Flow_SubTab": {
+        "class": "AionFlowPanel",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll": {
+        "class": "Button_Text_1_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb": {
+        "class": "Button_Text_3_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Flow_Item": {
+        "class": "AionFlowPanel",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_GNB.P_CurrencyList": {
+        "class": "Common_CurrencyList_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_GNB.P_Btn_Close": {
+        "class": "AionButton",
+        "state": {
+          "IsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_GNB.P_Txt_Title": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_GNB.P_Txt_GlyphTitle": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_GNB.P_WS_Type": {
+        "class": "AionWidgetSwitcher",
+        "state": {
+          "ActiveWidgetIndex": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_GNB.P_Btn_Currency_Tooltip": {
+        "class": "Button_Tooltip_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Btn_Button.ClickedAudioEvent": {
+        "class": "AkAudioEvent",
+        "state": {}
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.VBox_Reward": {
+        "class": "AionVerticalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.VBox_RewardKey": {
+        "class": "AionVerticalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_WS_Thumbnail": {
+        "class": "AionWidgetSwitcher",
+        "state": {
+          "ActiveWidgetIndex": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Movie": {
+        "class": "Common_Movie_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Img_Thumbnail": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Txt_Title": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Img_Icon": {
+        "class": "AionImage",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Txt_Member": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Txt_Minimum": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Txt_Time": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Scroll_Rule": {
+        "class": "AionScrollBox",
+        "state": {
+          "ScrollWhenFocusChanges": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_RTxt_Rule": {
+        "class": "AionRichTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_HBox_TicketInfo": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Img_Ticket": {
+        "class": "AionImage",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_RTxt_TicketCount": {
+        "class": "AionRichTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Btn_View": {
+        "class": "Button_Icon_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Scroll_Reward": {
+        "class": "AionScrollBox",
+        "state": {
+          "ScrollWhenFocusChanges": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Flow_Reward": {
+        "class": "Common_SlotList_C",
+        "state": {
+          "SlotSelectedIcon": 0,
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Txt_RewardKey_Title": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Btn_Guide": {
+        "class": "Button_Tooltip_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Btn_AutoMove": {
+        "class": "Button_Text_2_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Btn_Teleport": {
+        "class": "Button_Price_1_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Btn_Entrance": {
+        "class": "Button_Text_1_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Btn_Subscribe": {
+        "class": "Common_SubscribeButton_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Btn_Button": {
+        "class": "AionButton",
+        "state": {
+          "IsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Pan_Button": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Size_Button": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Img_Button": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Img_Icon": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Size_Icon": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Txt_Text": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Txt_SubText": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Img_RedDot": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Spacer1": {
+        "class": "AionSpacer",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Spacer2": {
+        "class": "AionSpacer",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Img_Dimmed": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Btn_Button": {
+        "class": "AionButton",
+        "state": {
+          "IsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Pan_Button": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Size_Button": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Img_Button": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Img_Icon": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Size_Icon": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Txt_Text": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Img_RedDot": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Spacer1": {
+        "class": "AionSpacer",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Img_Dimmed": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_GNB.P_CurrencyList.EntryBox_CurrencyList": {
+        "class": "AionDynamicEntryBox",
+        "state": {
+          "EntryBoxType": 0,
+          "EntryHorizontalAlignment": 0,
+          "EntryVerticalAlignment": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_GNB.P_Btn_Close.ClickedAudioEvent": {
+        "class": "AkAudioEvent",
+        "state": {}
+      }
+    }
+  },
+  {
+    "time": "11:44:12",
+    "state": {
+      "error": "ReflectionChanged: Metadados mudaram na verifica\u00e7\u00e3o."
+    }
+  },
+  {
+    "time": "11:44:13",
+    "state": {
+      "FieldEvent": {
+        "class": "FWindow_FieldEvent_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule": {
+        "class": "Button_Tab_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Shop": {
+        "class": "Button_Tab_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Pan_TabList": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_WS_Contents": {
+        "class": "AionWidgetSwitcher",
+        "state": {
+          "ActiveWidgetIndex": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule": {
+        "class": "FWindow_FieldEvent_Schedule_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_CoinShop": {
+        "class": "FWindow_CoinShopList_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_GNB": {
+        "class": "Common_GNB_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Img_Lock": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Schedule.P_Anim_Start": {
+        "class": "WidgetAnimation",
+        "state": {}
+      },
+      "FieldEvent.P_Tab_Schedule.P_Btn_Button": {
+        "class": "AionButton",
+        "state": {
+          "IsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Pan_Button": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Pan_Selected": {
+        "class": "AionCanvasPanel",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Size_Button": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Img_Button": {
+        "class": "AionImage",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Img_Icon": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Schedule.P_Size_Icon": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Schedule.P_Txt_Text": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Txt_SubText": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Schedule.P_Img_RedDot": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Shop.P_Img_Lock": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Shop.P_Btn_Button": {
+        "class": "AionButton",
+        "state": {
+          "IsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Shop.P_Pan_Button": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Shop.P_Pan_Selected": {
+        "class": "AionCanvasPanel",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Shop.P_Size_Button": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Shop.P_Img_Button": {
+        "class": "AionImage",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Shop.P_Img_Icon": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Shop.P_Size_Icon": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Shop.P_Txt_Text": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Shop.P_Txt_SubText": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Shop.P_Img_RedDot": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Schedule.P_Scroll_TabList": {
+        "class": "AionScrollBox",
+        "state": {
+          "ScrollWhenFocusChanges": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_VBox_SubTab": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_WS_Schedule": {
+        "class": "AionWidgetSwitcher",
+        "state": {
+          "ActiveWidgetIndex": 1
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_Txt_Empty": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Schedule.P_Scroll_List": {
+        "class": "AionScrollBox",
+        "state": {
+          "ScrollWhenFocusChanges": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_Flow_List": {
+        "class": "AionFlowPanel",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo": {
+        "class": "FWindow_FieldEvent_Schedule_Info_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_CoinShop.P_Flow_MainTab": {
+        "class": "AionFlowPanel",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Flow_SubTab": {
+        "class": "AionFlowPanel",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll": {
+        "class": "Button_Text_1_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb": {
+        "class": "Button_Text_3_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Flow_Item": {
+        "class": "AionFlowPanel",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_GNB.P_CurrencyList": {
+        "class": "Common_CurrencyList_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_GNB.P_Btn_Close": {
+        "class": "AionButton",
+        "state": {
+          "IsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_GNB.P_Txt_Title": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_GNB.P_Txt_GlyphTitle": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_GNB.P_WS_Type": {
+        "class": "AionWidgetSwitcher",
+        "state": {
+          "ActiveWidgetIndex": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_GNB.P_Btn_Currency_Tooltip": {
+        "class": "Button_Tooltip_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Btn_Button.ClickedAudioEvent": {
+        "class": "AkAudioEvent",
+        "state": {}
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.VBox_Reward": {
+        "class": "AionVerticalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.VBox_RewardKey": {
+        "class": "AionVerticalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_WS_Thumbnail": {
+        "class": "AionWidgetSwitcher",
+        "state": {
+          "ActiveWidgetIndex": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Movie": {
+        "class": "Common_Movie_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Img_Thumbnail": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Txt_Title": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Img_Icon": {
+        "class": "AionImage",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Txt_Member": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Txt_Minimum": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Txt_Time": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Scroll_Rule": {
+        "class": "AionScrollBox",
+        "state": {
+          "ScrollWhenFocusChanges": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_RTxt_Rule": {
+        "class": "AionRichTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_HBox_TicketInfo": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Img_Ticket": {
+        "class": "AionImage",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_RTxt_TicketCount": {
+        "class": "AionRichTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Btn_View": {
+        "class": "Button_Icon_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Scroll_Reward": {
+        "class": "AionScrollBox",
+        "state": {
+          "ScrollWhenFocusChanges": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Flow_Reward": {
+        "class": "Common_SlotList_C",
+        "state": {
+          "SlotSelectedIcon": 0,
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Txt_RewardKey_Title": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Btn_Guide": {
+        "class": "Button_Tooltip_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Btn_AutoMove": {
+        "class": "Button_Text_2_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Btn_Teleport": {
+        "class": "Button_Price_1_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Btn_Entrance": {
+        "class": "Button_Text_1_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Btn_Subscribe": {
+        "class": "Common_SubscribeButton_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Btn_Button": {
+        "class": "AionButton",
+        "state": {
+          "IsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Pan_Button": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Size_Button": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Img_Button": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Img_Icon": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Size_Icon": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Txt_Text": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Txt_SubText": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Img_RedDot": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Spacer1": {
+        "class": "AionSpacer",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Spacer2": {
+        "class": "AionSpacer",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Img_Dimmed": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Btn_Button": {
+        "class": "AionButton",
+        "state": {
+          "IsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Pan_Button": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Size_Button": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Img_Button": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Img_Icon": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Size_Icon": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Txt_Text": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Img_RedDot": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Spacer1": {
+        "class": "AionSpacer",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Img_Dimmed": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_GNB.P_CurrencyList.EntryBox_CurrencyList": {
+        "class": "AionDynamicEntryBox",
+        "state": {
+          "EntryBoxType": 0,
+          "EntryHorizontalAlignment": 0,
+          "EntryVerticalAlignment": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_GNB.P_Btn_Close.ClickedAudioEvent": {
+        "class": "AkAudioEvent",
+        "state": {}
+      }
+    }
+  },
+  {
+    "time": "11:44:13",
+    "state": {
+      "error": "ReflectionChanged: Metadados mudaram na verifica\u00e7\u00e3o."
+    }
+  },
+  {
+    "time": "11:44:14",
+    "state": {
+      "FieldEvent": {
+        "class": "FWindow_FieldEvent_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule": {
+        "class": "Button_Tab_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Shop": {
+        "class": "Button_Tab_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Pan_TabList": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_WS_Contents": {
+        "class": "AionWidgetSwitcher",
+        "state": {
+          "ActiveWidgetIndex": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule": {
+        "class": "FWindow_FieldEvent_Schedule_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_CoinShop": {
+        "class": "FWindow_CoinShopList_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_GNB": {
+        "class": "Common_GNB_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Img_Lock": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Schedule.P_Anim_Start": {
+        "class": "WidgetAnimation",
+        "state": {}
+      },
+      "FieldEvent.P_Tab_Schedule.P_Btn_Button": {
+        "class": "AionButton",
+        "state": {
+          "IsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Pan_Button": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Pan_Selected": {
+        "class": "AionCanvasPanel",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Size_Button": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Img_Button": {
+        "class": "AionImage",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Img_Icon": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Schedule.P_Size_Icon": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Schedule.P_Txt_Text": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Txt_SubText": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Schedule.P_Img_RedDot": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Shop.P_Img_Lock": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Shop.P_Btn_Button": {
+        "class": "AionButton",
+        "state": {
+          "IsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Shop.P_Pan_Button": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Shop.P_Pan_Selected": {
+        "class": "AionCanvasPanel",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Shop.P_Size_Button": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Shop.P_Img_Button": {
+        "class": "AionImage",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Shop.P_Img_Icon": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Shop.P_Size_Icon": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Shop.P_Txt_Text": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Shop.P_Txt_SubText": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Shop.P_Img_RedDot": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Schedule.P_Scroll_TabList": {
+        "class": "AionScrollBox",
+        "state": {
+          "ScrollWhenFocusChanges": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_VBox_SubTab": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_WS_Schedule": {
+        "class": "AionWidgetSwitcher",
+        "state": {
+          "ActiveWidgetIndex": 1
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_Txt_Empty": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Schedule.P_Scroll_List": {
+        "class": "AionScrollBox",
+        "state": {
+          "ScrollWhenFocusChanges": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_Flow_List": {
+        "class": "AionFlowPanel",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo": {
+        "class": "FWindow_FieldEvent_Schedule_Info_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_CoinShop.P_Flow_MainTab": {
+        "class": "AionFlowPanel",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Flow_SubTab": {
+        "class": "AionFlowPanel",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll": {
+        "class": "Button_Text_1_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb": {
+        "class": "Button_Text_3_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Flow_Item": {
+        "class": "AionFlowPanel",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_GNB.P_CurrencyList": {
+        "class": "Common_CurrencyList_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_GNB.P_Btn_Close": {
+        "class": "AionButton",
+        "state": {
+          "IsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_GNB.P_Txt_Title": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_GNB.P_Txt_GlyphTitle": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_GNB.P_WS_Type": {
+        "class": "AionWidgetSwitcher",
+        "state": {
+          "ActiveWidgetIndex": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_GNB.P_Btn_Currency_Tooltip": {
+        "class": "Button_Tooltip_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Btn_Button.ClickedAudioEvent": {
+        "class": "AkAudioEvent",
+        "state": {}
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.VBox_Reward": {
+        "class": "AionVerticalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.VBox_RewardKey": {
+        "class": "AionVerticalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_WS_Thumbnail": {
+        "class": "AionWidgetSwitcher",
+        "state": {
+          "ActiveWidgetIndex": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Movie": {
+        "class": "Common_Movie_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Img_Thumbnail": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Txt_Title": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Img_Icon": {
+        "class": "AionImage",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Txt_Member": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Txt_Minimum": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Txt_Time": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Scroll_Rule": {
+        "class": "AionScrollBox",
+        "state": {
+          "ScrollWhenFocusChanges": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_RTxt_Rule": {
+        "class": "AionRichTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_HBox_TicketInfo": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Img_Ticket": {
+        "class": "AionImage",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_RTxt_TicketCount": {
+        "class": "AionRichTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Btn_View": {
+        "class": "Button_Icon_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Scroll_Reward": {
+        "class": "AionScrollBox",
+        "state": {
+          "ScrollWhenFocusChanges": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Flow_Reward": {
+        "class": "Common_SlotList_C",
+        "state": {
+          "SlotSelectedIcon": 0,
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Txt_RewardKey_Title": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Btn_Guide": {
+        "class": "Button_Tooltip_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Btn_AutoMove": {
+        "class": "Button_Text_2_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Btn_Teleport": {
+        "class": "Button_Price_1_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Btn_Entrance": {
+        "class": "Button_Text_1_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Btn_Subscribe": {
+        "class": "Common_SubscribeButton_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Btn_Button": {
+        "class": "AionButton",
+        "state": {
+          "IsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Pan_Button": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Size_Button": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Img_Button": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Img_Icon": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Size_Icon": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Txt_Text": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Txt_SubText": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Img_RedDot": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Spacer1": {
+        "class": "AionSpacer",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Spacer2": {
+        "class": "AionSpacer",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Img_Dimmed": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Btn_Button": {
+        "class": "AionButton",
+        "state": {
+          "IsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Pan_Button": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Size_Button": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Img_Button": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Img_Icon": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Size_Icon": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Txt_Text": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Img_RedDot": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Spacer1": {
+        "class": "AionSpacer",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Img_Dimmed": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_GNB.P_CurrencyList.EntryBox_CurrencyList": {
+        "class": "AionDynamicEntryBox",
+        "state": {
+          "EntryBoxType": 0,
+          "EntryHorizontalAlignment": 0,
+          "EntryVerticalAlignment": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_GNB.P_Btn_Close.ClickedAudioEvent": {
+        "class": "AkAudioEvent",
+        "state": {}
+      }
+    }
+  },
+  {
+    "time": "11:44:17",
+    "state": {
+      "error": "ReflectionChanged: Metadados mudaram na verifica\u00e7\u00e3o."
+    }
+  },
+  {
+    "time": "11:44:17",
+    "state": {
+      "FieldEvent": {
+        "class": "FWindow_FieldEvent_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule": {
+        "class": "Button_Tab_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Shop": {
+        "class": "Button_Tab_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Pan_TabList": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_WS_Contents": {
+        "class": "AionWidgetSwitcher",
+        "state": {
+          "ActiveWidgetIndex": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule": {
+        "class": "FWindow_FieldEvent_Schedule_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_CoinShop": {
+        "class": "FWindow_CoinShopList_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_GNB": {
+        "class": "Common_GNB_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Img_Lock": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Schedule.P_Anim_Start": {
+        "class": "WidgetAnimation",
+        "state": {}
+      },
+      "FieldEvent.P_Tab_Schedule.P_Btn_Button": {
+        "class": "AionButton",
+        "state": {
+          "IsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Pan_Button": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Pan_Selected": {
+        "class": "AionCanvasPanel",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Size_Button": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Img_Button": {
+        "class": "AionImage",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Img_Icon": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Schedule.P_Size_Icon": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Schedule.P_Txt_Text": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Txt_SubText": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Schedule.P_Img_RedDot": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Shop.P_Img_Lock": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Shop.P_Btn_Button": {
+        "class": "AionButton",
+        "state": {
+          "IsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Shop.P_Pan_Button": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Shop.P_Pan_Selected": {
+        "class": "AionCanvasPanel",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Shop.P_Size_Button": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Shop.P_Img_Button": {
+        "class": "AionImage",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Shop.P_Img_Icon": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Shop.P_Size_Icon": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Shop.P_Txt_Text": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Shop.P_Txt_SubText": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Tab_Shop.P_Img_RedDot": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Schedule.P_Scroll_TabList": {
+        "class": "AionScrollBox",
+        "state": {
+          "ScrollWhenFocusChanges": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_VBox_SubTab": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_WS_Schedule": {
+        "class": "AionWidgetSwitcher",
+        "state": {
+          "ActiveWidgetIndex": 1
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_Txt_Empty": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Schedule.P_Scroll_List": {
+        "class": "AionScrollBox",
+        "state": {
+          "ScrollWhenFocusChanges": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_Flow_List": {
+        "class": "AionFlowPanel",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo": {
+        "class": "FWindow_FieldEvent_Schedule_Info_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_CoinShop.P_Flow_MainTab": {
+        "class": "AionFlowPanel",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Flow_SubTab": {
+        "class": "AionFlowPanel",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll": {
+        "class": "Button_Text_1_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb": {
+        "class": "Button_Text_3_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Flow_Item": {
+        "class": "AionFlowPanel",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_GNB.P_CurrencyList": {
+        "class": "Common_CurrencyList_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_GNB.P_Btn_Close": {
+        "class": "AionButton",
+        "state": {
+          "IsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_GNB.P_Txt_Title": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_GNB.P_Txt_GlyphTitle": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_GNB.P_WS_Type": {
+        "class": "AionWidgetSwitcher",
+        "state": {
+          "ActiveWidgetIndex": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_GNB.P_Btn_Currency_Tooltip": {
+        "class": "Button_Tooltip_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Tab_Schedule.P_Btn_Button.ClickedAudioEvent": {
+        "class": "AkAudioEvent",
+        "state": {}
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.VBox_Reward": {
+        "class": "AionVerticalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.VBox_RewardKey": {
+        "class": "AionVerticalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_WS_Thumbnail": {
+        "class": "AionWidgetSwitcher",
+        "state": {
+          "ActiveWidgetIndex": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Movie": {
+        "class": "Common_Movie_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Img_Thumbnail": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Txt_Title": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Img_Icon": {
+        "class": "AionImage",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Txt_Member": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Txt_Minimum": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Txt_Time": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Scroll_Rule": {
+        "class": "AionScrollBox",
+        "state": {
+          "ScrollWhenFocusChanges": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_RTxt_Rule": {
+        "class": "AionRichTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_HBox_TicketInfo": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Img_Ticket": {
+        "class": "AionImage",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_RTxt_TicketCount": {
+        "class": "AionRichTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Btn_View": {
+        "class": "Button_Icon_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Scroll_Reward": {
+        "class": "AionScrollBox",
+        "state": {
+          "ScrollWhenFocusChanges": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Flow_Reward": {
+        "class": "Common_SlotList_C",
+        "state": {
+          "SlotSelectedIcon": 0,
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Txt_RewardKey_Title": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Btn_Guide": {
+        "class": "Button_Tooltip_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Btn_AutoMove": {
+        "class": "Button_Text_2_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Btn_Teleport": {
+        "class": "Button_Price_1_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Btn_Entrance": {
+        "class": "Button_Text_1_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_Schedule.P_EventInfo.P_Btn_Subscribe": {
+        "class": "Common_SubscribeButton_C",
+        "state": {
+          "bIsFocusable": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Btn_Button": {
+        "class": "AionButton",
+        "state": {
+          "IsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Pan_Button": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Size_Button": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Img_Button": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Img_Icon": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Size_Icon": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Txt_Text": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Txt_SubText": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Img_RedDot": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Spacer1": {
+        "class": "AionSpacer",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Spacer2": {
+        "class": "AionSpacer",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_PurchasingAll.P_Img_Dimmed": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Btn_Button": {
+        "class": "AionButton",
+        "state": {
+          "IsFocusable": 0
+        },
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Pan_Button": {
+        "class": "AionHorizontalBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Size_Button": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Img_Button": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Img_Icon": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Size_Icon": {
+        "class": "AionSizeBox",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Txt_Text": {
+        "class": "AionTextBlock",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Img_RedDot": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Spacer1": {
+        "class": "AionSpacer",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_CoinShop.P_Btn_ProbWeb.P_Img_Dimmed": {
+        "class": "AionImage",
+        "state": {},
+        "visible": false
+      },
+      "FieldEvent.P_GNB.P_CurrencyList.EntryBox_CurrencyList": {
+        "class": "AionDynamicEntryBox",
+        "state": {
+          "EntryBoxType": 0,
+          "EntryHorizontalAlignment": 0,
+          "EntryVerticalAlignment": 0
+        },
+        "visible": true
+      },
+      "FieldEvent.P_GNB.P_Btn_Close.ClickedAudioEvent": {
+        "class": "AkAudioEvent",
+        "state": {}
+      }
+    }
+  }
+]

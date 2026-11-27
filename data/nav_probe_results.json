@@ -1,0 +1,27 @@
+{
+  "dialogs": [
+    "HUD_FloaterSkill",
+    "Snapshot",
+    "SystemMsgStatusChange",
+    "HUD_NpcTalk",
+    "HUD_FloaterAbNormal",
+    "HUD_Overlay",
+    "HUD_LowLayer",
+    "HUD_GetItemList",
+    "SelectItemPopup",
+    "PartyListInfoTooltip",
+    "HUDEffect",
+    "PartyListInfoTooltip",
+    "WorldMapTeleportArtifactPopup"
+  ],
+  "controller_class": "AionPlayerController",
+  "pawn_ancestry": [
+    "BPCh_PcBase_C",
+    "AionCharacter",
+    "Character",
+    "Pawn",
+    "Actor",
+    "Object"
+  ],
+  "matching_controller_fields": []
+}

@@ -1,0 +1,120 @@
+{
+ "ok": true,
+ "started_at": 1795639268.7431097,
+ "game_actions_executed": false,
+ "image_size": 415199232,
+ "signatures": 68,
+ "moved": 12,
+ "missing": [
+  [
+   "activity_code_templates.json",
+   "steam_host.retail_gather_profile:0x971a8c4",
+   [
+    158652852,
+    158653316,
+    158877236
+   ]
+  ],
+  [
+   "activity_code_templates.json",
+   "steam_host.retail_gather_profile:0x971a975",
+   [
+    158653029,
+    158653493,
+    158877413
+   ]
+  ],
+  [
+   "activity_code_templates.json",
+   "steam_host.retail_gather_profile:0x9e7f241",
+   [
+    148422147,
+    148422531,
+    148422915
+   ]
+  ],
+  [
+   "activity_code_templates.json",
+   "steam_host.retail_environment_profile:0x87ff880",
+   [
+    143003520,
+    143021760,
+    143032640
+   ]
+  ],
+  [
+   "activity_code_templates.json",
+   "steam_host.retail_environment_profile:0x87ff9e0",
+   []
+  ],
+  [
+   "activity_code_templates.json",
+   "steam_host.retail_environment_profile:0x93ac2cb",
+   []
+  ],
+  [
+   "activity_code_templates.json",
+   "steam_host.retail_environment_profile:0x93ad212",
+   []
+  ],
+  [
+   "bag_code_templates.json",
+   "controls.bag_config_accessor",
+   [
+    142785056,
+    142992640,
+    142996016
+   ]
+  ],
+  [
+   "bag_code_templates.json",
+   "controls.bag_table_accessor",
+   [
+    142785056,
+    142992640,
+    142996016
+   ]
+  ],
+  [
+   "metadata_templates.json",
+   "global_weak",
+   [
+    151571664,
+    163041709
+   ]
+  ],
+  [
+   "metadata_templates.json",
+   "default_accessor",
+   [
+    65639152,
+    65649109,
+    65716294
+   ]
+  ],
+  [
+   "resource_templates.json",
+   "actor_source",
+   []
+  ],
+  [
+   "target_templates.json",
+   "tick",
+   []
+  ],
+  [
+   "target_templates.json",
+   "source",
+   []
+  ]
+ ],
+ "missing_essential": [],
+ "near_candidates": {},
+ "version_changed": true,
+ "derived": {
+  "mouse_gate_global": 252019936
+ },
+ "message": "Sincronizado com a nova versao do jogo (12 endereco(s) atualizados). Clique em Conectar de novo.",
+ "disabled_native": [],
+ "seconds": 7.4
+}

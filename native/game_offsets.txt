@@ -1,0 +1,14 @@
+# Gerado por sincronizar_versao.py em 2026-11-25 17:41:16 para imagem 415199232
+expected_game_image_size=415199232
+move_to_location_rva=154336592
+stop_move_rva=156496304
+macro_start_state_rva=150122992
+macro_stop_state_rva=150123248
+map_request_init_rva=148392512
+map_position_start_rva=154335600
+map_position_stop_rva=154339328
+map_manager_init_rva=136301600
+map_manager_submit_rva=148611328
+map_manager_cancel_rva=148612224
+stop_reason_global_rva=0
+mouse_gate_global_rva=252019936
