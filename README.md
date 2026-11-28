@@ -18,10 +18,8 @@ As configuracoes de cada pessoa sao criadas automaticamente em `data/`.
 
 Não é preciso instalar nenhum driver. O assistente usa as funções normais do Windows.
 
-- Para **Importar zona** (rotas com todos os pontos de um recurso, por exemplo Verteron · Odyle), é preciso o
-  catálogo público de pontos `markers.json`. O assistente procura primeiro em `data/questlog/markers.json` e
-  depois na pasta de cache do Gatherion (`%LOCALAPPDATA%\Programs\Gatherion\questlog\markers.json`). Se você não
-  tem o Gatherion, coloque uma cópia do `markers.json` em `data/questlog/`.
+- **Importar zona** (rotas com todos os pontos de um recurso, por exemplo Verteron · Odyle) usa o catálogo público
+  de pontos de coleta que já vem junto em `data/questlog/markers.json`. Não é preciso baixar nada.
 - Execute como **administrador** e deixe o jogo **visível** durante a coleta: para ir até um recurso ele abre o
   mapa (M), clica com o botão direito no destino e fecha; o próprio jogo leva o personagem e a subida final é feita
   voando.
