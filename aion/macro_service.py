@@ -1025,6 +1025,11 @@ class MacroService:
                     self.closing.wait(0.2)
         except Exception as exc:
             self.desired.clear()
+            try:
+                import traceback
+                (Path(__file__).resolve().parent.parent/'data'/'connection_error.log').write_text(traceback.format_exc(),encoding='utf-8')
+            except OSError:
+                pass
             self.update(connected=False,running=False,state='error',macro_active=None,message='A conexão foi interrompida. Reconecte ao jogo.',detail=str(exc))
         finally:
             stop_error=None
