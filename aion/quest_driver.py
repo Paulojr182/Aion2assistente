@@ -2,13 +2,13 @@
 import math
 import time
 
-ARRIVE_STILL_S = 4.0     # parado por esse tempo = chegou
+ARRIVE_STILL_S = 2.5     # parado por esse tempo = chegou
 TRAVEL_TIMEOUT_S = 240.0
-IDLE_S = 12.0            # sem inimigo por esse tempo = area limpa
+IDLE_S = 4.0             # sem alvo confirmado, tenta retomar o objetivo
 SMALL_MOVE = 800.0       # deslocamento menor indica que o personagem já estava perto
 STUCK_LIMIT = 2
-CLICK_RETRY_S = 2.0
-TRACKER_INTERVAL_S = 1.5
+CLICK_RETRY_S = 1.5
+TRACKER_INTERVAL_S = 0.5
 AT_OBJECTIVE = object()
 
 
@@ -57,9 +57,9 @@ def _post_quest_shortcut(post, hwnd, slot):
 def click_quest(hwnd, slot, expected_title=None):
     from ctypes import byref, windll
     from ctypes.wintypes import HWND, LPARAM, POINT, UINT, WPARAM
-    from .quest_tracker import capture_quest_tracker, find_quest_row, quest_row_selected
-    from .quest_tracker import quest_title_key, quest_title_preview, same_quest_title
-    from .quest_tracker import quest_at_objective
+    from .quest_tracker import capture_quest_tracker, find_quest_row, find_quest_rows
+    from .quest_tracker import quest_at_objective, quest_row_selected
+    from .quest_tracker import quest_row_key, resolve_quest_slot
     try:
         from PIL import ImageGrab
     except ImportError:
@@ -71,13 +71,18 @@ def click_quest(hwnd, slot, expected_title=None):
         screenshot, bbox = capture_quest_tracker(hwnd)
     except (OSError, RuntimeError):
         return 'não foi possível capturar o rastreador do jogo.'
-    match = find_quest_row(screenshot, slot)
+    if expected_title:
+        rows = find_quest_rows(screenshot)
+        visible = {number: quest_row_key(screenshot, *row) for number, row in rows.items()}
+        resolved, _ = resolve_quest_slot(expected_title, visible, slot)
+        if resolved != slot:
+            return 'a posição da missão mudou. Conferindo o rastreador novamente.'
+        match = rows[slot]
+    else:
+        match = find_quest_row(screenshot, slot)
     if match is None:
         return 'mantenha o rastreador de missões visível para localizar esta missão.'
     title, scale = match
-    if expected_title and not same_quest_title(
-            expected_title, quest_title_key(quest_title_preview(screenshot, title, scale), scale)):
-        return 'a missão nesta posição mudou. Atualize a lista e selecione novamente.'
     at_objective = bool(expected_title and quest_at_objective(screenshot, title, scale))
     if at_objective:
         return AT_OBJECTIVE
@@ -159,13 +164,13 @@ class QuestDriver:
         self.damage_at = None
 
     def defend(self, snapshot, now):
-        """Handle a newly selected enemy after damage during travel or combat."""
+        """Handle a newly selected enemy after damage during travel."""
         target = snapshot.target
         live = target is not None and target.eligible and target.health > 0 and target.maximum > 0
         identity = target.identity if live else None
         previous = self.travel_observation
         self.travel_observation = (snapshot.scope, snapshot.player_health, identity)
-        if self.phase not in ('travel', 'fight') or previous is None or previous[0] != snapshot.scope:
+        if self.phase != 'travel' or previous is None or previous[0] != snapshot.scope:
             self.defense_target = self.defense_missing_at = self.damage_at = None
             return None
         if self.defense_target is not None:
@@ -181,11 +186,8 @@ class QuestDriver:
             elif now - self.defense_missing_at < 0.5:
                 return 'hold'
             self.defense_target = self.defense_missing_at = self.damage_at = None
-            if self.phase == 'travel':
-                self.phase = 'start'
-                self.retry_at = now
-            else:
-                self.last_engaged = now
+            self.phase = 'start'
+            self.retry_at = now
             return 'resume'
         if 0 < snapshot.player_health < previous[1]:
             self.damage_at = now
@@ -232,13 +234,13 @@ class QuestDriver:
     def _check_tracker(self, now):
         from .quest_tracker import resolve_quest_slot
 
-        reward_pending = False
+        reward_pending = at_objective = False
         if now >= self.tracker_at:
             self.tracker_at = now + TRACKER_INTERVAL_S
             try:
-                visible, rewards = self.read_tracker()
+                visible, rewards, *details = self.read_tracker()
             except (ImportError, OSError, RuntimeError):
-                visible, rewards = {}, set()
+                visible, rewards, details = {}, set(), []
             expected = self.titles.get(str(self.slot))
             preferred = self.current_visible_slot if self.current_visible_slot is not None else self.slot
             self.current_visible_slot, matches = resolve_quest_slot(expected, visible, preferred)
@@ -246,8 +248,9 @@ class QuestDriver:
                 self.current_seen = True
                 self.missing_reads = 0
                 reward_pending = self.current_visible_slot in rewards
-            elif not matches and len(visible) >= 2 and (
-                    self.current_seen or any(
+                at_objective = bool(details and self.current_visible_slot in details[0])
+            elif not matches and (
+                    (self.current_seen and len(visible) >= 2) or any(
                         resolve_quest_slot(self.titles.get(str(slot)), visible, slot)[0] is not None
                         for slot in self.slots[self.index + 1:])):
                 self.missing_reads += 1
@@ -269,6 +272,10 @@ class QuestDriver:
             return 'waiting', f'Missão {previous} {reason}. Buscando a próxima missão marcada.'
         if self.current_visible_slot is None:
             return 'waiting', f'Missão {self.slot}: aguardando confirmação no rastreador visível.'
+        if at_objective and self.phase == 'travel':
+            self.phase = 'fight'
+            self.last_engaged = now
+            return 'fight', f'Missão {self.slot}: chegou ao objetivo. Procurando alvos marcados.'
         return None
 
     def tick(self, position, engaged, now=None):
@@ -296,7 +303,7 @@ class QuestDriver:
                 self.last_move = now
             if self.travel_origin is None:
                 self.travel_origin = position
-            arrived = now - self.last_move >= ARRIVE_STILL_S and now - self.travel_start >= 3.0
+            arrived = now - self.last_move >= ARRIVE_STILL_S and now - self.travel_start >= 2.0
             if arrived:
                 moved = math.dist(position, self.travel_origin)
                 self.stuck = self.stuck + 1 if moved < SMALL_MOVE else 0

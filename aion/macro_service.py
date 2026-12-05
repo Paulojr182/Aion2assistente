@@ -675,6 +675,9 @@ class MacroService:
             quest_candidate_since = 0.0
             quest_negative_reads = 0
             quest_marker_preview_at = 0.0
+            quest_label_key = None
+            quest_good_labels = set()   # tipos de monstro confirmados com a marca da missão atual
+            quest_bad_labels = {}       # tipo -> momento em que a marca faltou
             self.update(connected=True,state='stopped',message='Pronto para iniciar.')
             while not self.closing.is_set():
                 now_mono = time.monotonic()
@@ -911,17 +914,38 @@ class MacroService:
                                     quest_driver=QuestDriver(c_opts.get('quest_slots') or [1],
                                         press=lambda d,key=None,w=window:click_quest(w,d,key),
                                         titles=titles,
-                                        read_tracker=(lambda w=window:read_quest_tracker(w)) if titles else None)
+                                        read_tracker=(lambda w=window:read_quest_tracker(
+                                            w, include_objectives=True)) if titles else None)
                                     quest_generation=current_generation
                                 tgt=snapshot.target
                                 engaged=bool(tgt is not None and tgt.eligible and tgt.health>0 and tgt.maximum>0)
+                                label_key=(current_generation,quest_driver.index)
+                                if label_key!=quest_label_key:
+                                    quest_label_key=label_key;quest_good_labels=set();quest_bad_labels={}
                                 if engaged and quest_driver.phase=='fight':
-                                    marked = self.read_quest_marker(backend, snapshot)
+                                    kind=tgt.label
+                                    rejected_at=quest_bad_labels.get(kind)
+                                    if rejected_at is not None and now-rejected_at<20.0:
+                                        marked=False   # tipo já recusado nesta missão: pula sem reler
+                                    else:
+                                        marked = self.read_quest_marker(backend, snapshot)
+                                        if marked is True:
+                                            quest_good_labels.add(kind);quest_bad_labels.pop(kind,None)
+                                        elif marked is None and kind in quest_good_labels:
+                                            marked=True    # leitura incerta, mas o tipo já foi confirmado
+                                        elif marked is False:
+                                            quest_good_labels.discard(kind)
+                                            # segunda leitura negativa seguida: lembra o tipo como fora da missão
+                                            if (quest_negative_reads>=1 and quest_candidate is not None
+                                                    and quest_candidate[3]==tgt.identity):
+                                                quest_bad_labels[kind]=now
                                 candidate = (snapshot.scope, current_generation, quest_driver.index, tgt.identity) if engaged else None
                                 if candidate != quest_candidate:
                                     quest_candidate, quest_candidate_since = candidate, now
                                     quest_negative_reads = 0
                                 quest_negative_reads = quest_negative_reads + 1 if marked is False else 0
+                                if marked is False and engaged and tgt.label in quest_bad_labels:
+                                    quest_negative_reads = max(quest_negative_reads, 2)
                                 quest_defense=quest_driver.defend(snapshot,now)
                                 if quest_defense is None:
                                     quest_position = None
@@ -978,10 +1002,10 @@ class MacroService:
                                         state={'state':'searching','message':'Confirmando a troca de alvo.'}
                                     elif tgt.identity in quest_rejected_targets or len(quest_rejected_targets) >= 16:
                                         quest_rejected_targets.clear()
-                                        quest_scan_resume = now + 0.75
+                                        quest_scan_resume = now + 0.4
                                         state={'state':'waiting','message':'Nenhum alvo marcado confirmado.'}
                                     else:
-                                        loop.next_search = now + 0.15
+                                        loop.next_search = now + 0.1
                                         try:
                                             backend.next_target(snapshot,skip_current=True)
                                         except TargetChanged:
